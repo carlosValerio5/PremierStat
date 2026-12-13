@@ -2,12 +2,25 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/jpg" href="/src/assets/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PremierStat</title>
+    <title>PremierStat · The 2023/24 Premier League in numbers</title>
+    <meta
+      name="description"
+      content="Goals, expected goals, creators, results and head-to-heads from the 2023/24 Premier League season, scraped and analysed by PremierStat."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#f5cbc6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171112" media="(prefers-color-scheme: dark)" />
+    <script>
+      // Apply the stored edition before first paint to avoid a theme flash.
+      try {
+        var t = localStorage.getItem('ps:theme')
+        if (t === 'final' || t === 'night') document.documentElement.dataset.theme = t
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,0 +1,266 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/source-serif-4";
+
+/* ---------- Edition palettes ----------
+   Final edition (default): pink newsprint, black ink.
+   Night edition: black stock, pink ink. Follows the OS unless
+   data-theme="final" | "night" is set on <html>. */
+:root {
+  --paper: #f5cbc6;
+  --paper-2: #ecbab4;
+  --paper-3: #e2a8a2;
+  --ink: #1c1213;
+  --ink-2: #553538;
+  --rule: rgb(28 18 19 / 0.9);
+  --hair: rgb(28 18 19 / 0.26);
+  --red: #a8001c;
+  --red-bright: #d3122f;
+  /* The one diverging ramp: over (red) / under (blue-black) */
+  --over-3: #a8001c;
+  --over-2: #c9404f;
+  --over-1: #de8a8c;
+  --even: #d9b3ae;
+  --under-1: #9aa6bf;
+  --under-2: #55658c;
+  --under-3: #1f2d57;
+  --grain-opacity: 0.09;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="final"]) {
+    --paper: #171112;
+    --paper-2: #241a1b;
+    --paper-3: #34272a;
+    --ink: #f5cbc6;
+    --ink-2: #c99d99;
+    --rule: rgb(245 203 198 / 0.85);
+    --hair: rgb(245 203 198 / 0.22);
+    --red: #ff6b78;
+    --red-bright: #ff8a94;
+    --over-3: #ff6b78;
+    --over-2: #d9505e;
+    --over-1: #8f3c45;
+    --even: #4a3b3d;
+    --under-1: #46557a;
+    --under-2: #6f88c4;
+    --under-3: #a9bdf0;
+    --grain-opacity: 0.05;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="night"] {
+  --paper: #171112;
+  --paper-2: #241a1b;
+  --paper-3: #34272a;
+  --ink: #f5cbc6;
+  --ink-2: #c99d99;
+  --rule: rgb(245 203 198 / 0.85);
+  --hair: rgb(245 203 198 / 0.22);
+  --red: #ff6b78;
+  --red-bright: #ff8a94;
+  --over-3: #ff6b78;
+  --over-2: #d9505e;
+  --over-1: #8f3c45;
+  --even: #4a3b3d;
+  --under-1: #46557a;
+  --under-2: #6f88c4;
+  --under-3: #a9bdf0;
+  --grain-opacity: 0.05;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-paper-3: var(--paper-3);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-rule: var(--rule);
+  --color-hair: var(--hair);
+  --color-red: var(--red);
+  --color-red-bright: var(--red-bright);
+  --color-over-3: var(--over-3);
+  --color-over-2: var(--over-2);
+  --color-over-1: var(--over-1);
+  --color-even: var(--even);
+  --color-under-1: var(--under-1);
+  --color-under-2: var(--under-2);
+  --color-under-3: var(--under-3);
+}
+
+@theme {
+  --font-sans: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
+  --breakpoint-xs: 30rem;
+  --ease-press: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- Type voices ---------- */
+
+/* Extra-condensed black headline face of the results paper */
+@utility font-display {
+  font-family: var(--font-sans);
+  font-stretch: 62%;
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.86;
+  letter-spacing: -0.005em;
+  word-spacing: 0.12em;
+  text-wrap: balance;
+}
+
+/* Agate: compact tabular figures for tables and fact boxes */
+@utility agate {
+  font-stretch: 87.5%;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Expected values are drawn in outline; actual values are solid */
+@utility outline-type {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ink);
+}
+
+/* Halftone dot rule between sections */
+@utility rule-dots {
+  height: 7px;
+  background-image: radial-gradient(var(--ink) 1.1px, transparent 1.35px);
+  background-size: 5px 5px;
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    scrollbar-color: var(--ink-2) var(--paper-2);
+    caret-color: var(--red);
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--paper);
+  }
+
+  /* Newsprint grain laid over the whole sheet */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  a {
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+  }
+
+  input::placeholder {
+    color: var(--ink-2);
+    opacity: 1;
+  }
+
+  ::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--paper-2);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--ink-2);
+  }
+}
+
+/* ---------- Motion: "press run" ---------- */
+@keyframes ink-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.3em);
+    filter: blur(3px);
+  }
+}
+
+@keyframes proof {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@utility animate-ink {
+  animation: ink-in 750ms var(--ease-press) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+@utility animate-rise {
+  animation: rise-in 650ms var(--ease-press) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+@utility animate-proof {
+  animation: proof 1.4s ease-in-out infinite;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Mirrored bars (left side of a head-to-head) ink in from the centre outwards */
+@keyframes ink-in-rev {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@utility animate-ink-rev {
+  animation: ink-in-rev 750ms var(--ease-press) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
