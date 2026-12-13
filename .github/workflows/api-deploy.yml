@@ -68,7 +68,10 @@ jobs:
           fi
       - name: Push the backend folder to Heroku
         run: |
+          # Keys pasted or piped into secrets often carry a trailing newline.
+          key="$(printf '%s' "$HEROKU_API_KEY" | tr -d '[:space:]')"
+          echo "::add-mask::$key"
           git subtree split --prefix premierstats_back -b heroku-deploy
-          git push --force "https://heroku:${HEROKU_API_KEY}@git.heroku.com/${HEROKU_APP}.git" heroku-deploy:refs/heads/main
+          git push --force "https://heroku:${key}@git.heroku.com/${HEROKU_APP}.git" heroku-deploy:refs/heads/main
       - name: Check the live API answers
         run: curl -fsS --retry 12 --retry-delay 15 --retry-all-errors "$API_URL/api/v1/team" > /dev/null
