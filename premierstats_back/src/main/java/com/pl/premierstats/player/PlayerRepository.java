@@ -35,13 +35,20 @@ public interface PlayerRepository extends JpaRepository<Player, String> {
     List<Player> findTop5ByOrderByGlsDesc();
 
     /**
-     * Busca a un jugador por su nombre ignorando mayúsculas y minuscules.
-     * <br/>
-     * Regresa un objeto de tipo Optional para evitar errores en runtime,
-     * si no se encuentra el jugador este objeto estará vacío.
+     * Busca jugadores cuyo nombre sea exactamente igual al proporcionado, ignorando mayúsculas y minúsculas.
      *
-     * @param name
-     * @return <code>Optional&ltPlayer&gt</code>
+     * @param name nombre completo del jugador
+     * @return <code>List&ltPlayer&gt</code> vacía si no hay coincidencia exacta
      */
-    Optional<Player> findTop1ByNameContainingIgnoreCase(String name);
+    List<Player> findByNameIgnoreCase(String name);
+
+    /**
+     * Busca hasta 5 jugadores cuyo nombre contenga la cadena proporcionada, ignorando mayúsculas y
+     * minúsculas, ordenados alfabéticamente. Se usa como respaldo cuando no hay coincidencia exacta,
+     * para detectar si un nombre parcial es único o ambiguo.
+     *
+     * @param name nombre parcial del jugador
+     * @return <code>List&ltPlayer&gt</code>
+     */
+    List<Player> findTop5ByNameContainingIgnoreCaseOrderByNameAsc(String name);
 }

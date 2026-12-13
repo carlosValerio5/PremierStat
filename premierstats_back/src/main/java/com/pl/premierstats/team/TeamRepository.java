@@ -3,6 +3,7 @@ package com.pl.premierstats.team;
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -31,13 +32,20 @@ public interface TeamRepository extends JpaRepository<Team, String> {
     Optional<Team> findByName(String teamName);
 
     /**
-     * Encuentra un equipo por su nombre ignorando mayusculas y minusculas.
-     * <br/>
-     * Busca un equipo por su nombre y se considera un match si la cadena proporcionada
-     * está contenida dentro del nombre del equipo sin importar si es mayúscula o minúscula.
+     * Busca equipos cuyo nombre sea exactamente igual al proporcionado, ignorando mayúsculas y minúsculas.
      *
      * @param teamName String
-     * @return <code>Optional&ltTeam&gt</code>
+     * @return <code>List&ltTeam&gt</code> vacía si no hay coincidencia exacta
      */
-    Optional<Team> findTop1ByNameIgnoreCaseContaining(String teamName);
+    List<Team> findByNameIgnoreCase(String teamName);
+
+    /**
+     * Busca hasta 5 equipos cuyo nombre contenga la cadena proporcionada, ignorando mayúsculas y
+     * minúsculas, ordenados alfabéticamente. Se usa como respaldo cuando no hay coincidencia exacta,
+     * para detectar si un nombre parcial es único o ambiguo.
+     *
+     * @param teamName String
+     * @return <code>List&ltTeam&gt</code>
+     */
+    List<Team> findTop5ByNameContainingIgnoreCaseOrderByNameAsc(String teamName);
 }
