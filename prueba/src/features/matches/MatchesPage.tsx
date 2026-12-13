@@ -2,12 +2,13 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useSearchParams } from 'react-router'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Match } from '@/api/types'
-import { useMatches } from '@/api/queries'
+import { useAllMatches } from '@/api/queries'
 import { PageHead } from '@/components/page'
 import { WhenReady } from '@/components/states'
 import { ResultRow } from './ResultRow'
-import { CLUBS, clubBySlug } from '@/lib/clubs'
+import { clubBySlug, clubByShort, clubsIn } from '@/lib/clubs'
 import { fmtDate, fmtInt } from '@/lib/format'
+import { useSeason } from '@/lib/season'
 import { parseScore } from '@/lib/standings'
 import { useStoredState } from '@/lib/useStoredState'
 
@@ -15,7 +16,8 @@ const WEEKS = 38
 const isWeek = (value: unknown): value is number => Number.isInteger(value) && Number(value) >= 1 && Number(value) <= WEEKS
 
 export default function MatchesPage() {
-  const matches = useMatches()
+  // Played and upcoming: a matchweek in progress shows its results and the games still to come
+  const matches = useAllMatches()
   return (
     <WhenReady queries={[matches]} what="the results">
       {() => <Results matches={matches.data ?? []} />}
@@ -26,9 +28,13 @@ export default function MatchesPage() {
 function Results({ matches }: { matches: Match[] }) {
   const [params, setParams] = useSearchParams()
   const [storedWeek, storeWeek] = useStoredState<number>('ps:matchweek', 1, isWeek)
+  const { isLive, season } = useSeason()
   const fromUrl = Number(params.get('wk'))
-  const week = isWeek(fromUrl) ? fromUrl : storedWeek
+  // A season in progress opens on the current gameweek; a finished one where the reader left off
+  const liveWeek = isLive && isWeek(season?.gameweek) ? season.gameweek : null
+  const week = isWeek(fromUrl) ? fromUrl : (liveWeek ?? storedWeek)
   const club = params.get('club') ?? ''
+  const clubs = useMemo(() => clubsIn(matches.map((m) => clubByShort(m.home).slug)), [matches])
 
   const setWeek = (wk: number) => {
     const next = Math.min(WEEKS, Math.max(1, wk))
@@ -54,10 +60,12 @@ function Results({ matches }: { matches: Match[] }) {
     return matches.filter((m) => m.wk === week)
   }, [matches, week, club])
 
-  const goals = shown.reduce((sum, m) => {
+  const played = shown.filter((m) => m.status === 'finished')
+  const goals = played.reduce((sum, m) => {
     const s = parseScore(m.score)
     return sum + (s ? s[0] + s[1] : 0)
   }, 0)
+  const toPlay = shown.length - played.length
   const first = shown[0]
   const last = shown[shown.length - 1]
 
@@ -71,7 +79,9 @@ function Results({ matches }: { matches: Match[] }) {
               {club
                 ? `All ${shown.length} league matches, ${fmtDate(first.date)} to ${fmtDate(last.date)}.`
                 : `${fmtDate(first.date)}${first.date !== last.date ? ` to ${fmtDate(last.date)}` : ''}.`}{' '}
-              {fmtInt(goals)} goals in {shown.length} matches. Open any score for the match report.
+              {played.length > 0 && `${fmtInt(goals)} goals in ${played.length} ${played.length === 1 ? 'match' : 'matches'}. `}
+              {toPlay > 0 && `${toPlay} still to play. `}
+              Open any score for the match report.
             </p>
           ) : null
         }
@@ -88,7 +98,7 @@ function Results({ matches }: { matches: Match[] }) {
               className="border-2 border-ink bg-paper px-2 py-1 font-semibold"
             >
               <option value="">By matchweek</option>
-              {CLUBS.map((c) => (
+              {clubs.map((c) => (
                 <option key={c.slug} value={c.slug}>
                   {c.name}
                 </option>

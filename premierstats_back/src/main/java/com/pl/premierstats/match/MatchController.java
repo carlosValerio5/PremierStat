@@ -1,5 +1,6 @@
 package com.pl.premierstats.match;
 
+import com.pl.premierstats.season.SeasonService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,7 @@ import java.util.List;
 public class MatchController {
 
     private final MatchService matchService;
+    private final SeasonService seasonService;
 
     /**
      * Constructor inyecta automáticamente la dependencia <code>matchService</code>.
@@ -26,8 +28,9 @@ public class MatchController {
      * @param matchService
      */
     @Autowired
-    public MatchController(MatchService matchService) {
+    public MatchController(MatchService matchService, SeasonService seasonService) {
         this.matchService = matchService;
+        this.seasonService = seasonService;
     }
 
     /**
@@ -40,8 +43,8 @@ public class MatchController {
      * @return <code>ResponseEntitity&ltList&ltMatch&gt&gt</code>
      */
     @GetMapping("/all")
-    public ResponseEntity<List<Match>> getAll(String pattern) {
-        return new ResponseEntity<>(matchService.getMatchesByParams(pattern), HttpStatus.OK);
+    public ResponseEntity<List<Match>> getAll(String pattern, @RequestParam(required = false) String season) {
+        return new ResponseEntity<>(matchService.getMatchesByParams(seasonService.resolve(season), pattern), HttpStatus.OK);
     }
 
     /**
@@ -66,8 +69,11 @@ public class MatchController {
             @RequestParam(required = false) Integer id,
             @RequestParam(required = false) String teamName,
             @RequestParam(required = false) String venue,
-            @RequestParam(required = false) LocalDate date
+            @RequestParam(required = false) LocalDate date,
+            @RequestParam(required = false) String season
     ) {
+        //Match ids are unique across seasons, so an id lookup ignores the season
+        String code = seasonService.resolve(season);
         if(id != null) {
             try {
                 return new ResponseEntity<>(
@@ -79,19 +85,19 @@ public class MatchController {
         }
 
         else if(teamName != null && date != null) {
-            return new ResponseEntity<>(matchService.getMatchesByDateAndTeam(date, teamName), HttpStatus.OK);
+            return new ResponseEntity<>(matchService.getMatchesByDateAndTeam(code, date, teamName), HttpStatus.OK);
         }
         else if(teamName != null){
-            return new ResponseEntity<>(matchService.getMatchesByTeam(teamName), HttpStatus.OK);
+            return new ResponseEntity<>(matchService.getMatchesByTeam(code, teamName), HttpStatus.OK);
         }
         else if(date != null){
-            return new ResponseEntity<>(matchService.getMatchesByDate(date), HttpStatus.OK);
+            return new ResponseEntity<>(matchService.getMatchesByDate(code, date), HttpStatus.OK);
         }
         else if (venue != null) {
-            return new ResponseEntity<>(matchService.getMatchesByVenue(venue), HttpStatus.OK);
+            return new ResponseEntity<>(matchService.getMatchesByVenue(code, venue), HttpStatus.OK);
         }
         else {
-            return new ResponseEntity<>(matchService.getMatches(), HttpStatus.OK);
+            return new ResponseEntity<>(matchService.getMatches(code), HttpStatus.OK);
         }
     }
 

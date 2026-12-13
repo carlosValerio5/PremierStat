@@ -25,14 +25,14 @@ public class PlayerRepositoryTest {
 
     @Test
     public void getPlayerByNameEmptyTest(){
-        assertTrue(playerRepository.findByName("player not registered").isEmpty());
+        assertTrue(playerRepository.findBySeasonAndName("2023-24", "player not registered").isEmpty());
     }
 
     @Test
     public void getPlayerByNameSinglePlayerTest(){
 
         // Check if the repository getbyname shares common letters or matches a player exactly
-        Optional<Player> player = playerRepository.findByName("Bukayo Saka");
+        Optional<Player> player = playerRepository.findBySeasonAndName("2023-24", "Bukayo Saka");
 
         assertEquals("Bukayo Saka", player.get().getName());
     }

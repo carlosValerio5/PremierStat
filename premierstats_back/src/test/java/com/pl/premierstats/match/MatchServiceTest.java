@@ -17,7 +17,7 @@ public class MatchServiceTest {
 
     @Test
     public void getMatchesTest(){
-        assert !matchService.getMatches().isEmpty();
+        assert !matchService.getMatches("2023-24").isEmpty();
     }
 
     @Test

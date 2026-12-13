@@ -12,6 +12,13 @@ import java.util.Optional;
 public interface MatchRepository extends JpaRepository<Match, Long> {
 
     /**
+     * Todos los partidos de una temporada, jugados y por jugar.
+     *
+     * @param season código de temporada, ej. "2023-24"
+     */
+    List<Match> findBySeason(String season);
+
+    /**
      * Remueve un Match de la base de datos buscando por Id.
      *
      * @param id
@@ -34,18 +41,20 @@ public interface MatchRepository extends JpaRepository<Match, Long> {
      * <br/>
      * Busca coincidencias en la base de datos usando un mismo patron y revisa
      * si esta string es contenida dentro del nombre de alguno de los dos equipos,
-     * el nombre del estadio, nombre del referee o la fecha.
+     * el nombre del estadio, nombre del referee o la fecha, dentro de una temporada.
+     * @param season código de temporada
      * @param searchTerm
      * @return
      */
-    @Query(""" 
+    @Query("""
 SELECT m FROM Match m
-WHERE LOWER(m.home) LIKE LOWER(concat('%', :q, '%'))
+WHERE m.season = :season
+AND (LOWER(m.home) LIKE LOWER(concat('%', :q, '%'))
 OR LOWER(m.away) LIKE LOWER(concat('%', :q, '%'))
 OR LOWER(m.venue) LIKE LOWER(concat('%', :q, '%'))
 OR LOWER(STR(m.date)) LIKE concat('%', :q, '%')
-OR LOWER(m.referee) LIKE LOWER(concat('%', :q, '%'))
+OR LOWER(m.referee) LIKE LOWER(concat('%', :q, '%')))
             """)
-    List<Match> searchAll(@Param("q") String searchTerm);
+    List<Match> searchAll(@Param("season") String season, @Param("q") String searchTerm);
 
 }

@@ -48,7 +48,7 @@ public class CompareService {
      * @return <code>List&ltPlayerCompareDTO&gt</code>
      * @throws PlayerNotFoundException Si algún nombre no coincide con ningún jugador o es ambiguo.
      */
-    public List<PlayerCompareDTO> comparePlayers(List<String> playerNames) throws PlayerNotFoundException{
+    public List<PlayerCompareDTO> comparePlayers(String season, List<String> playerNames) throws PlayerNotFoundException{
 
         //list of comparable players
         List<PlayerCompareDTO> compareDTOs = new ArrayList<>();
@@ -59,8 +59,8 @@ public class CompareService {
 
         for (String name : playerNames) {
             Player player = resolveByName(name, "player",
-                    playerRepository::findByNameIgnoreCase,
-                    playerRepository::findTop5ByNameContainingIgnoreCaseOrderByNameAsc,
+                    exact -> playerRepository.findBySeasonAndNameIgnoreCase(season, exact),
+                    partial -> playerRepository.findTop5BySeasonAndNameContainingIgnoreCaseOrderByNameAsc(season, partial),
                     Player::getName,
                     PlayerNotFoundException::new);
 
@@ -83,7 +83,7 @@ public class CompareService {
      * un nombre parcial cuando coincide con un único equipo.
      * @throws TeamNotFoundException Si algún nombre no coincide con ningún equipo o es ambiguo.
      */
-    public List<TeamCompareDTO> compareTeams(List<String> teamNames) throws TeamNotFoundException{
+    public List<TeamCompareDTO> compareTeams(String season, List<String> teamNames) throws TeamNotFoundException{
 
         //List of comparable teams
         List<TeamCompareDTO> compareDTOs = new ArrayList<>();
@@ -92,8 +92,8 @@ public class CompareService {
 
         for (String name : teamNames) {
             Team team = resolveByName(name, "team",
-                    teamRepository::findByNameIgnoreCase,
-                    teamRepository::findTop5ByNameContainingIgnoreCaseOrderByNameAsc,
+                    exact -> teamRepository.findBySeasonAndNameIgnoreCase(season, exact),
+                    partial -> teamRepository.findTop5BySeasonAndNameContainingIgnoreCaseOrderByNameAsc(season, partial),
                     Team::getName,
                     TeamNotFoundException::new);
 

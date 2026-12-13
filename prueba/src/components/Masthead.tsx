@@ -1,7 +1,9 @@
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import PlayerSearch from './PlayerSearch'
 import ThemeToggle from './ThemeToggle'
+import { fmtAgo } from '@/lib/format'
 import { paths } from '@/lib/routes'
+import { useSeason } from '@/lib/season'
 
 const SECTIONS = [
   { to: paths.players, label: 'Players' },
@@ -10,21 +12,65 @@ const SECTIONS = [
   { to: paths.compare, label: 'Compare' },
 ] as const
 
+/** "Season 2026/27" with a picker for the other seasons the API holds. */
+function SeasonSwitch({
+  label,
+  current,
+  seasons,
+  onChange,
+}: {
+  label: string
+  current: string | undefined
+  seasons: readonly { code: string; label: string }[]
+  onChange: (code: string) => void
+}) {
+  if (seasons.length < 2 || !current) return <span>Season {label}</span>
+  return (
+    <label className="inline-flex items-center gap-1">
+      <span>Season</span>
+      <select
+        value={current}
+        onChange={(event) => onChange(event.target.value)}
+        className="cursor-pointer border-b border-ink-2 bg-transparent pr-0.5 font-semibold tracking-[0.06em] uppercase hover:text-red focus:outline-2 focus:outline-red"
+        aria-label="Season"
+      >
+        {seasons.map((s) => (
+          <option key={s.code} value={s.code}>
+            {s.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
 export default function Masthead() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const isFront = pathname === '/'
+  const { season, seasons, label, isLive, select } = useSeason()
 
   return (
     <header className="mx-auto w-full max-w-[90rem] px-4 pt-3 sm:px-6 lg:px-10">
       <div className="agate flex items-center justify-between gap-4 pb-2 text-[0.8125rem] uppercase tracking-[0.06em] text-ink-2">
-        <p className="whitespace-nowrap">
+        <p className="flex min-w-0 items-center gap-x-1.5 whitespace-nowrap">
           <span className="only-final">Final edition</span>
-          <span className="only-night">Night final</span> <span aria-hidden>·</span> Season 2023/24
-          <span className="hidden sm:inline">
-            {' '}
-            <span aria-hidden>·</span> 38 matchweeks <span aria-hidden>·</span> 380 matches
-          </span>
+          <span className="only-night">Night final</span> <span aria-hidden>·</span>
+          <SeasonSwitch label={label} current={season?.code} seasons={seasons} onChange={select} />
+          {isLive && season?.gameweek ? (
+            <span className="hidden sm:inline">
+              <span aria-hidden>·</span> Gameweek {season.gameweek}
+            </span>
+          ) : (
+            <span className="hidden sm:inline">
+              <span aria-hidden>·</span> 38 matchweeks <span aria-hidden>·</span> 380 matches
+            </span>
+          )}
+          {isLive && season?.lastUpdated && (
+            <span className="hidden truncate md:inline" title={new Date(season.lastUpdated).toLocaleString('en-GB')}>
+              <span aria-hidden>·</span> Updated {fmtAgo(season.lastUpdated)}
+            </span>
+          )}
         </p>
         <ThemeToggle />
       </div>

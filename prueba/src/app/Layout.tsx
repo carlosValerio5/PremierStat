@@ -29,8 +29,9 @@ function Colophon() {
         <p className="max-w-[62ch]">
           <span className="font-display text-xl text-ink not-italic">PremierStat</span>
           <br />
-          The 2023/24 Premier League, scraped from public FBref data, cleaned, and analysed by PremierStat. A fan
-          project, not affiliated with the Premier League or its clubs.
+          The Premier League in numbers. 2023/24 was scraped from public FBref data; the current season is refreshed
+          through the day from the official Fantasy Premier League feed. Cleaned and analysed by PremierStat, a fan
+          project not affiliated with the Premier League or its clubs.
         </p>
         <nav aria-label="Footer">
           <ul className="flex flex-wrap gap-x-5 gap-y-1 uppercase tracking-wide sm:justify-end">

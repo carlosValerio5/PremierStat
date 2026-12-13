@@ -1,5 +1,7 @@
 package com.pl.premierstats.team;
 
+import com.pl.premierstats.player.PlayerCompareMapper;
+
 import java.util.function.Function;
 
 
@@ -31,15 +33,15 @@ public class TeamCompareMapper implements Function<Team, TeamCompareDTO> {
         Long progressivePasses = team.getPrgp();
 
         //Stats per 90
-        Double glsPerNinety = (ninetys == 0.0) ? 0.0 : goals/ninetys;
-        Double assistsPerNinety = (ninetys == 0.0) ? 0.0 : assists/ninetys;
-        Double xGPerNinety = (ninetys == 0.0) ? 0.0 : expectedGoals/ninetys;
-        Double npxgPerNinety = (ninetys == 0.0) ? 0.0 : nonPenaltyXG/ninetys;
-        Double xagPerNinety = (ninetys == 0.0) ? 0.0 : expectedAssistedGls/ninetys;
+        Double glsPerNinety = PlayerCompareMapper.perNinety(goals, ninetys);
+        Double assistsPerNinety = PlayerCompareMapper.perNinety(assists, ninetys);
+        Double xGPerNinety = PlayerCompareMapper.perNinety(expectedGoals, ninetys);
+        Double npxgPerNinety = PlayerCompareMapper.perNinety(nonPenaltyXG, ninetys);
+        Double xagPerNinety = PlayerCompareMapper.perNinety(expectedAssistedGls, ninetys);
 
         //Efficiency
-        Double efficiencyGls = (expectedGoals == 0.0) ? 0.0 : goals/expectedGoals;
-        Double efficiencyAst = (expectedAssistedGls == 0.0) ? 0.0 : assists/expectedAssistedGls;
+        Double efficiencyGls = PlayerCompareMapper.ratio(goals, expectedGoals);
+        Double efficiencyAst = PlayerCompareMapper.ratio(assists, expectedAssistedGls);
 
         //Creating instance of TeamCompareDto and returning eat
         return new TeamCompareDTO(

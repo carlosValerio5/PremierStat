@@ -29,8 +29,8 @@ public class PlayerService {
      *
      * @return <code>List&ltPlayer&gt</code>
      */
-    public List<Player> getPlayers() {
-        return playerRepository.findAll();
+    public List<Player> getPlayers(String season) {
+        return playerRepository.findBySeason(season);
     }
 
     /**
@@ -42,8 +42,8 @@ public class PlayerService {
      * @param team String
      * @return <code>List&ltPlayer&gt</code>
      */
-    public List<Player> getPlayersByTeam(String team) {
-        return playerRepository.findAll().stream()
+    public List<Player> getPlayersByTeam(String season, String team) {
+        return playerRepository.findBySeason(season).stream()
                 .filter(player -> team.equals(player.getTeam())).
                 collect(Collectors.toList());
     }
@@ -57,8 +57,8 @@ public class PlayerService {
      * @param searchText String
      * @return <code>List&ltPlayer&gt</code>
      */
-    public List<Player> getPlayersByName(String searchText) {
-        return playerRepository.findAll().stream()
+    public List<Player> getPlayersByName(String season, String searchText) {
+        return playerRepository.findBySeason(season).stream()
                 .filter(player -> player.getName().toLowerCase().contains(searchText.toLowerCase()))
                 .collect(Collectors.toList());
     }
@@ -71,9 +71,9 @@ public class PlayerService {
      * @param position String
      * @return <code>List&ltPlayer&gt</code>
      */
-    public List<Player> getPlayersByPosition(String position) {
-        return playerRepository.findAll().stream()
-                .filter(player->player.getPos().toLowerCase().contains(position.toLowerCase()))
+    public List<Player> getPlayersByPosition(String season, String position) {
+        return playerRepository.findBySeason(season).stream()
+                .filter(player -> player.getPos() != null && player.getPos().toLowerCase().contains(position.toLowerCase()))
                 .collect(Collectors.toList());
     }
 
@@ -86,8 +86,8 @@ public class PlayerService {
      * @param nation String
      * @return <code>List&ltPlayer&gt</code>
      */
-    public List<Player> getPlayersByNation(String nation){
-        return playerRepository.findAll().stream()
+    public List<Player> getPlayersByNation(String season, String nation){
+        return playerRepository.findBySeason(season).stream()
                 .filter(player->{
                     if (player.getNation() == null) return false;
                     return player.getNation().toLowerCase().contains(nation.toLowerCase());
@@ -106,8 +106,8 @@ public class PlayerService {
      * @param position String
      * @return <code>List&ltPlayer&gt</code>
      */
-    public List<Player> getPlayersByTeamAndPosition(String team, String position) {
-        return playerRepository.findAll().stream()
+    public List<Player> getPlayersByTeamAndPosition(String season, String team, String position) {
+        return playerRepository.findBySeason(season).stream()
                 .filter(player -> team.equals(player.getTeam())
                         && position.equals(player.getPos()))
                 .collect(Collectors.toList());
@@ -119,7 +119,10 @@ public class PlayerService {
      * @param player Instancia de la clase <code>Player</code>
      * @return <code>Player</code>
      */
-    public Player addPlayer(Player player) {
+    public Player addPlayer(String season, Player player) {
+        if (player.getSeason() == null) {
+            player.setSeason(season);
+        }
         playerRepository.save(player);
         return player;
     }
@@ -132,8 +135,8 @@ public class PlayerService {
      * @param updatedPlayer Instancia de la clase <code>Player</code>
      * @return <code>Player</code>
      */
-    public Player updatePlayer(Player updatedPlayer) {
-        Optional<Player> existingPlayer = playerRepository.findByName(updatedPlayer.getName());
+    public Player updatePlayer(String season, Player updatedPlayer) {
+        Optional<Player> existingPlayer = playerRepository.findBySeasonAndName(season, updatedPlayer.getName());
 
         if (existingPlayer.isPresent()) {
             Player playerToUpdate = existingPlayer.get();
@@ -157,8 +160,8 @@ public class PlayerService {
      *
      * @return <code>List&ltPlayer&gt</code>
      */
-    public List<Player> getTopScorers(){
-        return playerRepository.findTop5ByOrderByGlsDesc();
+    public List<Player> getTopScorers(String season){
+        return playerRepository.findTop5BySeasonAndGlsNotNullOrderByGlsDesc(season);
     }
 
     /**
@@ -167,8 +170,8 @@ public class PlayerService {
      * @param playerName String
      */
     @Transactional
-    public void removePlayer(String playerName) {
-        playerRepository.deleteByName(playerName);
+    public void removePlayer(String season, String playerName) {
+        playerRepository.deleteBySeasonAndName(season, playerName);
     }
 
     /**
@@ -183,19 +186,12 @@ public class PlayerService {
      *
      * @return <code>List&ltPlayer&gt</code>
      */
-    public List<Player> getTopPlayMakers(){
-        double xAgWeight = 0.3;
-        double prgpWeight = 0.4;
-        double asstWeight = 0.3;
-
+    public List<Player> getTopPlayMakers(String season){
         PriorityQueue<Player> players = new PriorityQueue<>(new PlayerPlayMakerComparator());
 
-        for(Player player : getPlayers()){
+        for(Player player : getPlayers(season)){
 
-            Double playmakerScore = safe(player.getzXag()) * xAgWeight + safe(player.getzProgressivePasses()) * prgpWeight
-                    + safe(player.getzAssists()) * asstWeight;
-
-            player.setPlayMakerScore(playmakerScore);
+            player.setPlayMakerScore(playMakerScore(player));
 
             players.add(player);
 
@@ -208,12 +204,31 @@ public class PlayerService {
     }
 
     /**
+     * Nota de creación de juego: 30% xAG, 40% progresión y 30% asistencias, todo en z-scores.
+     * <br/>
+     * La progresión son los pases progresivos (temporadas de FBref). Las temporadas cargadas
+     * desde FPL no tienen pases progresivos, así que usan el índice de creatividad de FPL.
+     */
+    static double playMakerScore(Player player) {
+        double xAgWeight = 0.3;
+        double progressionWeight = 0.4;
+        double asstWeight = 0.3;
+
+        Double progression = player.getzProgressivePasses() != null
+                ? player.getzProgressivePasses()
+                : player.getzCreativity();
+
+        return safe(player.getzXag()) * xAgWeight + safe(progression) * progressionWeight
+                + safe(player.getzAssists()) * asstWeight;
+    }
+
+    /**
      * Función auxiliar para evitar operaciones con valores nulos.
      *
      * @param value Double
      * @return <code>double</code>
      */
-    private double safe(Double value){
+    private static double safe(Double value){
         return value != null ? value : 0.0;
     }
 }

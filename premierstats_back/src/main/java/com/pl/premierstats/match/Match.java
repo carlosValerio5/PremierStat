@@ -1,7 +1,6 @@
 package com.pl.premierstats.match;
 
 import jakarta.persistence.*;
-import org.springframework.boot.autoconfigure.web.WebProperties;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -19,7 +18,7 @@ import java.time.LocalTime;
 public class Match {
 
     @Id
-    @Column(name="match_id", unique = true) //Should add sequence so it is possible to add more matches
+    @Column(name="match_id", unique = true) //New matches take ids from csvs.matches_match_id_seq
     private Integer id;
     private Integer wk;
     private String day;
@@ -34,7 +33,9 @@ public class Match {
     private Long attendance;
     private String venue;
     private String referee;
-    private Character result; //A for away won, H for home won and T for tie
+    private Character result; //A for away won, H for home won and T for tie; null until played
+    private String season; //Season code, e.g. "2023-24"
+    private String status; //scheduled, live or finished
 
     public Match() {
     }
@@ -158,6 +159,14 @@ public class Match {
 
     public void setReferee(String referee) {
         this.referee = referee;
+    }
+
+    public String getSeason() {
+        return season;
+    }
+
+    public String getStatus() {
+        return status;
     }
 
     public Character getResult() {

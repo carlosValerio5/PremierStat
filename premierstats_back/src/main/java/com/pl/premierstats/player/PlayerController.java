@@ -1,5 +1,6 @@
 package com.pl.premierstats.player;
 
+import com.pl.premierstats.season.SeasonService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,15 +19,21 @@ import java.util.List;
 @RequestMapping(path="api/v1/player")
 public class PlayerController {
     private final PlayerService playerService;
+    private final SeasonService seasonService;
 
     /**
      * Constructor que inyecta dependencias automáticamente.
+     * <br/>
+     * Todas las rutas aceptan el parámetro opcional <code>season</code> (ej. "2023-24");
+     * sin él se usa la temporada actual.
      *
      * @param playerService Instancia de la clase PlayerService, inyectado por Spring Boot
+     * @param seasonService resuelve el parámetro season
      */
     @Autowired
-    public PlayerController(PlayerService playerService) {
+    public PlayerController(PlayerService playerService, SeasonService seasonService) {
         this.playerService = playerService;
+        this.seasonService = seasonService;
     }
 
     /**
@@ -40,8 +47,8 @@ public class PlayerController {
      * @return <code>List&ltPlayer&gt</code>
      */
     @GetMapping("/top-scorers")
-    public List<Player> getTopScorers() {
-        return playerService.getTopScorers();
+    public List<Player> getTopScorers(@RequestParam(required = false) String season) {
+        return playerService.getTopScorers(seasonService.resolve(season));
     }
 
     /**
@@ -55,8 +62,8 @@ public class PlayerController {
      * @return <code>List&ltPlayer&gt</code>
      */
     @GetMapping("/top-playmakers")
-    public List<Player> getTopPlaymakers() {
-        return playerService.getTopPlayMakers();
+    public List<Player> getTopPlaymakers(@RequestParam(required = false) String season) {
+        return playerService.getTopPlayMakers(seasonService.resolve(season));
     }
 
 
@@ -79,25 +86,27 @@ public class PlayerController {
             @RequestParam(required = false) String team,
             @RequestParam(required = false) String name,
             @RequestParam(required = false) String position,
-            @RequestParam(required = false) String nation
+            @RequestParam(required = false) String nation,
+            @RequestParam(required = false) String season
     ) {
+        String code = seasonService.resolve(season);
         if (team != null && position != null) {
-            return playerService.getPlayersByTeamAndPosition(team, position);
+            return playerService.getPlayersByTeamAndPosition(code, team, position);
         }
         else if (team != null) {
-            return playerService.getPlayersByTeam(team);
+            return playerService.getPlayersByTeam(code, team);
         }
         else if (name != null) {
-            return playerService.getPlayersByName(name);
+            return playerService.getPlayersByName(code, name);
         }
         else if (nation != null) {
-            return playerService.getPlayersByNation(nation);
+            return playerService.getPlayersByNation(code, nation);
         }
         else if (position != null) {
-            return playerService.getPlayersByPosition(position);
+            return playerService.getPlayersByPosition(code, position);
         }
         else {
-            return playerService.getPlayers();
+            return playerService.getPlayers(code);
         }
     }
 
@@ -113,8 +122,9 @@ public class PlayerController {
      * @return <code>ResponseEntity&ltPlayer&gt</code>
      */
     @PostMapping
-    public ResponseEntity<Player> addPlayer(@RequestBody Player player) {
-        Player createdPlayer = playerService.addPlayer(player);
+    public ResponseEntity<Player> addPlayer(@RequestBody Player player,
+                                            @RequestParam(required = false) String season) {
+        Player createdPlayer = playerService.addPlayer(seasonService.resolve(season), player);
         return new ResponseEntity<>(createdPlayer, HttpStatus.CREATED);
     }
 
@@ -130,8 +140,9 @@ public class PlayerController {
      * @return <code>ResponseEntity&ltPlayer&gt</code>
      */
     @PutMapping
-    public ResponseEntity<Player> updatePlayer(@RequestBody Player player) {
-        Player updatedPlayer = playerService.updatePlayer(player);
+    public ResponseEntity<Player> updatePlayer(@RequestBody Player player,
+                                               @RequestParam(required = false) String season) {
+        Player updatedPlayer = playerService.updatePlayer(seasonService.resolve(season), player);
 
         //Since player could be absent as of now well return not found
         if (updatedPlayer == null) {
@@ -150,8 +161,9 @@ public class PlayerController {
      * @return <code>ResponseEntity&ltString&gt</code>
      */
     @DeleteMapping("/{playerName}")
-    public ResponseEntity<String> deletePlayer(@PathVariable String playerName) {
-        playerService.removePlayer(playerName);
+    public ResponseEntity<String> deletePlayer(@PathVariable String playerName,
+                                               @RequestParam(required = false) String season) {
+        playerService.removePlayer(seasonService.resolve(season), playerName);
         return new ResponseEntity<>("Player deleted successfully", HttpStatus.OK);
     }
 }

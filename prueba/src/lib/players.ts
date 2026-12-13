@@ -62,6 +62,7 @@ const DEFENDER_AVG = { crdr: 0.154, crdy: 3.367 }
  * The PremierStat verdict, by main position:
  * forwards against their xG/xAG, midfielders against average progression,
  * defenders against average discipline. Goalkeepers are not rated.
+ * Seasons without progressive-action data (the FPL feed) judge midfielders like forwards.
  */
 export function classifyPlayer(player: Player): Classification {
   const position = primaryPosition(player.pos)
@@ -72,7 +73,9 @@ export function classifyPlayer(player: Player): Classification {
     return { verdict: 'Unrated', reason: 'Goalkeeping stats are not part of this dataset, so keepers are not rated.' }
   }
 
-  if (position === 'FW') {
+  const hasProgression = player.prgc !== null && player.prgp !== null
+
+  if (position === 'FW' || (position === 'MF' && !hasProgression)) {
     const beatGoals = g > player.xg
     const beatAssists = a > player.xag
     if (beatGoals || beatAssists) {
@@ -92,7 +95,7 @@ export function classifyPlayer(player: Player): Classification {
     return { verdict: 'Regular performance', reason: 'Goals and assists landed right on expectation.' }
   }
 
-  if (position === 'MF') {
+  if (position === 'MF' && player.prgc !== null && player.prgp !== null) {
     if (player.prgc > MIDFIELD_AVG.prgc || player.prgp > MIDFIELD_AVG.prgp) {
       return {
         verdict: 'Overperformer',
@@ -150,7 +153,12 @@ export function searchPlayers(players: readonly Player[], query: string, limit =
     .map((s) => s.player)
 }
 
-const ratio = (a: number, b: number): number => (b > 0 ? a / b : 0)
+function ratio(a: number, b: number): number
+function ratio(a: number | null, b: number): number | null
+function ratio(a: number | null, b: number): number | null {
+  if (a === null) return null
+  return b > 0 ? a / b : 0
+}
 
 /**
  * The head-to-head row for one player, computed from the exact player record.
@@ -183,4 +191,29 @@ export function toComparison(player: Player): PlayerComparison {
     progressiveCarriesPerNinety: ratio(player.prgc, n),
     progressivePassesPerNinety: ratio(player.prgp, n),
   }
+}
+
+/** Arguments people had about 2023/24 */
+const SUGGESTIONS_2023_24: [string, string][] = [
+  ['Erling Haaland', 'Cole Palmer'],
+  ['Bukayo Saka', 'Phil Foden'],
+  ['Declan Rice', 'Rodri'],
+  ['Martin Ødegaard', 'Bruno Fernandes'],
+]
+
+/** For other seasons, pit the leading scorers and creators against each other. */
+export function suggestedPairs(season: string | undefined, players: readonly Player[] | undefined): [string, string][] {
+  if (season === '2023-24') return SUGGESTIONS_2023_24
+  if (!players) return []
+  const by = (score: (p: Player) => number) => [...players].sort((a, b) => score(b) - score(a))
+  const pairs: [string, string][] = []
+  const used = new Set<string>()
+  for (const ranked of [by((p) => p.gls), by((p) => p.ast), by((p) => p.xg + p.xag)]) {
+    const [first, second] = ranked.filter((p) => !used.has(p.name))
+    if (first && second) {
+      pairs.push([first.name, second.name])
+      used.add(first.name).add(second.name)
+    }
+  }
+  return pairs
 }

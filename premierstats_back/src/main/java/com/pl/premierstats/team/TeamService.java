@@ -31,8 +31,8 @@ public class TeamService {
      *
      * @return <code>List&ltTeam&gt</code>
      */
-    public List<Team> getTeams(){
-        return teamRepository.findAll();
+    public List<Team> getTeams(String season){
+        return teamRepository.findBySeason(season);
     }
 
     /**
@@ -44,8 +44,8 @@ public class TeamService {
      * @param teamName String
      * @return <code>List&ltTeam&gt</code>
      */
-    public List<Team> getTeamByName(String teamName){
-        return teamRepository.findAll().stream()
+    public List<Team> getTeamByName(String season, String teamName){
+        return teamRepository.findBySeason(season).stream()
                 .filter(team -> team.getName().toLowerCase().contains(teamName.toLowerCase()))
                 .collect(Collectors.toList());
     }
@@ -56,7 +56,10 @@ public class TeamService {
      * @param team Instancia de la clase <code>Team</code>
      * @return <code>Team</code>
      */
-    public Team addTeam(Team team){
+    public Team addTeam(String season, Team team){
+        if (team.getSeason() == null) {
+            team.setSeason(season);
+        }
         teamRepository.save(team);
         return team;
     }
@@ -72,10 +75,10 @@ public class TeamService {
      * @param team Instancia de la clase <code>Team</code>
      * @return <code>Team</code>
      */
-    public Team updateTeam(Team team){
+    public Team updateTeam(String season, Team team){
 
         //Get Team from repository, using optional to handle not found case
-        Optional<Team> existingTeam = teamRepository.findByName(team.getName());
+        Optional<Team> existingTeam = teamRepository.findBySeasonAndName(season, team.getName());
         if(existingTeam.isPresent()){
             Team updatedTeam = existingTeam.get();
             updatedTeam.setName(team.getName());
@@ -100,8 +103,8 @@ public class TeamService {
      * @throws TeamNotFoundException Si el nombre proporcionado no coincide con ningún equipo.
      */
     @Transactional
-    public void removeTeam(String teamName) throws TeamNotFoundException {
-        Team team = teamRepository.findByName(teamName).orElseThrow(() -> new TeamNotFoundException(teamName));
+    public void removeTeam(String season, String teamName) throws TeamNotFoundException {
+        Team team = teamRepository.findBySeasonAndName(season, teamName).orElseThrow(() -> new TeamNotFoundException(teamName));
 
         teamRepository.delete(team);
     }

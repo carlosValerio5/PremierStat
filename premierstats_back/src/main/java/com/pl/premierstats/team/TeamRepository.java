@@ -9,10 +9,18 @@ import java.util.Optional;
 /**
  * Clase repository que conecta la base de datos con la clase Team
  */
-public interface TeamRepository extends JpaRepository<Team, String> {
+public interface TeamRepository extends JpaRepository<Team, Long> {
 
     /**
-     * Borra un equipo por su nombre.
+     * Todos los equipos de una temporada.
+     *
+     * @param season código de temporada, ej. "2023-24"
+     * @return <code>List&ltTeam&gt</code>
+     */
+    List<Team> findBySeason(String season);
+
+    /**
+     * Borra un equipo por su nombre en todas las temporadas (usado para limpiar datos de prueba).
      * <br/>
      * Es una operacón transaccional, para asegurar la integridad de los datos.
      *
@@ -20,16 +28,16 @@ public interface TeamRepository extends JpaRepository<Team, String> {
      */
     @Transactional
     void deleteByName(String name);
+
     /**
-     * Encuentra un equipo por su nombre.
+     * Encuentra un equipo por su nombre dentro de una temporada.
      * <br/>
-     * Busca a un equipo que concida con el nombre proporcionado.
      * Si no se encuentra la instancia de Optional no contendrá nada.
      *
      * @param teamName String
      * @return <code>Optional&ltTeam&gt</code>
      */
-    Optional<Team> findByName(String teamName);
+    Optional<Team> findBySeasonAndName(String season, String teamName);
 
     /**
      * Busca equipos cuyo nombre sea exactamente igual al proporcionado, ignorando mayúsculas y minúsculas.
@@ -37,7 +45,7 @@ public interface TeamRepository extends JpaRepository<Team, String> {
      * @param teamName String
      * @return <code>List&ltTeam&gt</code> vacía si no hay coincidencia exacta
      */
-    List<Team> findByNameIgnoreCase(String teamName);
+    List<Team> findBySeasonAndNameIgnoreCase(String season, String teamName);
 
     /**
      * Busca hasta 5 equipos cuyo nombre contenga la cadena proporcionada, ignorando mayúsculas y
@@ -47,5 +55,5 @@ public interface TeamRepository extends JpaRepository<Team, String> {
      * @param teamName String
      * @return <code>List&ltTeam&gt</code>
      */
-    List<Team> findTop5ByNameContainingIgnoreCaseOrderByNameAsc(String teamName);
+    List<Team> findTop5BySeasonAndNameContainingIgnoreCaseOrderByNameAsc(String season, String teamName);
 }

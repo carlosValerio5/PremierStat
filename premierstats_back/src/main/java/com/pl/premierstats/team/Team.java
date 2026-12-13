@@ -2,8 +2,11 @@ package com.pl.premierstats.team;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.DynamicInsert;
 
 /**
  * Clase Teams.
@@ -16,12 +19,19 @@ import jakarta.persistence.Table;
  */
 
 @Entity
+@DynamicInsert //leaves out null columns, so a team saved without a season gets the current one (DB default)
 @Table(name="teams_data", schema="csvs")
 public class Team {
 
     @Id
-    @Column(name="name", unique =true)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name="name", nullable = false)
     private String name;
+
+    //Season code, e.g. "2023-24"
+    private String season;
     private Float age;
     private Integer mp;
     private Integer starts;
@@ -70,6 +80,18 @@ public class Team {
         this.xag = xag;
         this.prgc = prgc;
         this.prgp = prgp;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getSeason() {
+        return season;
+    }
+
+    public void setSeason(String season) {
+        this.season = season;
     }
 
     public String getName() {

@@ -1,0 +1,72 @@
+name: Data - refresh the current season from FPL
+
+# Keeps the current season fresh: every 20 minutes through the hours matches are played (UTC),
+# plus a nightly full re-read that picks up FPL's corrections to older gameweeks.
+# A run with nothing new writes nothing. Pushes that touch the ingest code only run its tests.
+on:
+  schedule:
+    - cron: '*/20 11-23 * * *'
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Re-read every gameweek so far
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - 'DataScraping/ingest/**'
+      - '.github/workflows/data-refresh.yml'
+
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: DataScraping
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: DataScraping/ingest/requirements.txt
+      - run: pip install -r ingest/requirements.txt
+      - name: Run the ingest unit tests
+        run: python -m unittest discover -s ingest/tests -t . -v
+
+  refresh:
+    needs: test
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    defaults:
+      run:
+        working-directory: DataScraping
+    env:
+      INGEST_DATABASE_URL: ${{ secrets.INGEST_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: DataScraping/ingest/requirements.txt
+      - run: pip install -r ingest/requirements.txt
+      - name: Refresh the database
+        run: |
+          if [ -z "$INGEST_DATABASE_URL" ]; then
+            echo "::warning::Add an INGEST_DATABASE_URL secret (postgresql://user:password@host:port/db) to turn on data refreshes."
+            exit 0
+          fi
+          full=""
+          if [ "${{ github.event.schedule }}" = "30 3 * * *" ] || [ "${{ inputs.full }}" = "true" ]; then
+            full="--full"
+          fi
+          python -m ingest.main $full

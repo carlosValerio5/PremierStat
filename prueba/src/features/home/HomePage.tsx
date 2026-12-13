@@ -11,9 +11,10 @@ import { ErrorNotice, Proof, WhenReady } from '@/components/states'
 import { ResultRow } from '@/features/matches/ResultRow'
 import { clubBySlug } from '@/lib/clubs'
 import { fmtDate, fmtDec, fmtInt, fmtSigned, surname } from '@/lib/format'
-import { xgDelta, xagDelta } from '@/lib/players'
+import { suggestedPairs, xgDelta, xagDelta } from '@/lib/players'
 import { paths } from '@/lib/routes'
-import { computeStandings, parseScore, seasonFigures, type StandingRow } from '@/lib/standings'
+import { useSeason } from '@/lib/season'
+import { computeStandings, parseScore, pointDeductions, seasonFigures, type StandingRow } from '@/lib/standings'
 
 export default function HomePage() {
   const players = usePlayers()
@@ -26,7 +27,9 @@ export default function HomePage() {
 }
 
 function FrontPage({ players, matches }: { players: Player[]; matches: Match[] }) {
-  const standings = useMemo(() => computeStandings(matches), [matches])
+  const { isLive, label, season } = useSeason()
+  const seasonCode = season?.code
+  const standings = useMemo(() => computeStandings(matches, pointDeductions(seasonCode)), [matches, seasonCode])
   const figures = useMemo(() => seasonFigures(matches), [matches])
   const scorers = useMemo(() => [...players].sort((a, b) => b.gls - a.gls || b.xg - a.xg).slice(0, 10), [players])
   const finishers = useMemo(() => players.filter((p) => p.xg >= 3 || p.gls >= 4), [players])
@@ -67,15 +70,17 @@ function FrontPage({ players, matches }: { players: Player[]; matches: Match[] }
             <Link to={paths.player(leader.name)} className="font-semibold underline decoration-1 hover:text-red">
               {leader.name}
             </Link>{' '}
-            takes the Golden Boot with {leader.gls} league goals for {leaderClub.name}, from chances worth{' '}
-            {leader.xg.toFixed(1)} expected goals.
+            {isLive ? 'leads the Golden Boot race' : 'takes the Golden Boot'} with {leader.gls} league goals for{' '}
+            {leaderClub.name}, from chances worth {leader.xg.toFixed(1)} expected goals.
             {runnerUp && third && (
               <>
                 {' '}
-                {runnerUp.name} finished on {runnerUp.gls}, {third.name} on {third.gls}.
+                {runnerUp.name} {isLive ? 'has' : 'finished on'} {runnerUp.gls}, {third.name} {third.gls}.
               </>
             )}{' '}
-            {champion.club.name} are champions on {champion.points} points.
+            {isLive
+              ? `${champion.club.name} top the table on ${champion.points} points after matchweek ${finalWeek[0]?.wk ?? ''}.`
+              : `${champion.club.name} are champions on ${champion.points} points.`}
           </p>
 
           <div className="mt-8 border-t-2 border-rule pt-4">
@@ -100,7 +105,7 @@ function FrontPage({ players, matches }: { players: Player[]; matches: Match[] }
 
         <aside className="min-w-0 md:border-r md:border-hair md:pr-6 xl:col-start-1 xl:row-start-1" aria-labelledby="final-day">
           <h2 id="final-day" className="font-display text-3xl">
-            Final day
+            {isLive ? 'Latest results' : 'Final day'}
           </h2>
           {finalWeek[0] && (
             <p className="agate text-sm text-ink-2">
@@ -128,7 +133,9 @@ function FrontPage({ players, matches }: { players: Player[]; matches: Match[] }
               { label: 'Home wins', value: fmtInt(figures.homeWins) },
               { label: 'Away wins', value: fmtInt(figures.awayWins) },
               { label: 'Draws', value: fmtInt(figures.draws) },
-              { label: 'Average crowd', value: <CountUp value={Math.round(figures.averageAttendance)} /> },
+              ...(figures.averageAttendance > 0
+                ? [{ label: 'Average crowd', value: <CountUp value={Math.round(figures.averageAttendance)} /> }]
+                : []),
               ...(figures.biggestCrowd
                 ? [
                     {
@@ -148,9 +155,9 @@ function FrontPage({ players, matches }: { players: Player[]; matches: Match[] }
 
         <aside className="min-w-0 xl:col-start-3 xl:row-start-1 xl:border-l xl:border-hair xl:pl-6" aria-labelledby="table-title">
           <h2 id="table-title" className="font-display text-3xl">
-            The final table
+            {isLive ? 'The table' : 'The final table'}
           </h2>
-          <MiniTable rows={standings} />
+          <MiniTable rows={standings} caption={`${label} Premier League ${isLive ? 'table' : 'final table'}`} />
           <Link
             to={paths.teams}
             className="agate mt-2 inline-block text-sm font-semibold uppercase tracking-[0.06em] hover:text-red"
@@ -179,12 +186,7 @@ function FrontPage({ players, matches }: { players: Player[]; matches: Match[] }
 
       <Section id="settle" title="Settle the argument" deck="Put any two players side by side, every number in a column.">
         <ul className="flex flex-wrap gap-3">
-          {[
-            [leader.name, runnerUp?.name],
-            ['Bukayo Saka', 'Phil Foden'],
-            ['Declan Rice', 'Rodri'],
-            ['Martin Ødegaard', 'Bruno Fernandes'],
-          ].map(([a, b]) =>
+          {suggestedPairs(seasonCode, players).map(([a, b]) =>
             a && b ? (
               <li key={`${a}-${b}`}>
                 <Link
@@ -212,10 +214,10 @@ function BiggestWin({ match }: { match: Match }) {
   )
 }
 
-function MiniTable({ rows }: { rows: StandingRow[] }) {
+function MiniTable({ rows, caption }: { rows: StandingRow[]; caption: string }) {
   return (
     <table className="agate mt-2 w-full border-t border-rule text-[0.9375rem]">
-      <caption className="sr-only">2023/24 Premier League final table</caption>
+      <caption className="sr-only">{caption}</caption>
       <thead>
         <tr className="border-b border-rule text-xs uppercase tracking-[0.06em] text-ink-2">
           <th scope="col" className="py-1 pr-2 text-left font-semibold">
@@ -286,11 +288,14 @@ function DeltaList({ title, players }: { title: string; players: Player[] }) {
 
 function Creators() {
   const makers = useTopPlaymakers()
+  const { fullStats } = useSeason()
   return (
     <Section
       id="creators"
       title="The creators"
-      deck="PremierStat’s playmaker score blends assists, expected assists and progressive passes, each measured against the league average."
+      deck={`PremierStat’s playmaker score blends assists, expected assists and ${
+        fullStats ? 'progressive passes' : 'the FPL creativity index'
+      }, each measured against the league average.`}
     >
       {makers.isError ? (
         <ErrorNotice error={makers.error} what="the playmakers" onRetry={() => void makers.refetch()} />
@@ -326,7 +331,7 @@ function Creators() {
                   </Link>
                 ),
                 value: fmtDec(p.playMakerScore ?? 0, 2),
-                note: `${p.prgp} prog. passes · ${fmtSigned(xagDelta(p))} vs xAG`,
+                note: `${p.prgp !== null ? `${p.prgp} prog. passes` : `${fmtDec(p.creativity)} creativity`} · ${fmtSigned(xagDelta(p))} vs xAG`,
               }))}
           />
         </div>

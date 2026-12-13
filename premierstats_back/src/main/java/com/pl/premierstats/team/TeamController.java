@@ -1,6 +1,7 @@
 package com.pl.premierstats.team;
 
 import com.pl.premierstats.compare.TeamNotFoundException;
+import com.pl.premierstats.season.SeasonService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +17,7 @@ import java.util.List;
 @RequestMapping(path = "api/v1/team")
 public class TeamController {
     private final TeamService teamService;
+    private final SeasonService seasonService;
 
     /**
      * Constructor que inyecta automáticamente la dependencia TeamService.
@@ -23,8 +25,9 @@ public class TeamController {
      * @param teamService Instancia de <code>TeamService</code>
      */
     @Autowired
-    public TeamController(TeamService teamService) {
+    public TeamController(TeamService teamService, SeasonService seasonService) {
         this.teamService = teamService;
+        this.seasonService = seasonService;
     }
 
     /**
@@ -39,12 +42,14 @@ public class TeamController {
      */
     @GetMapping
     public List<Team> getTeams(
-            @RequestParam(required = false) String name
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String season
     ){
+        String code = seasonService.resolve(season);
         if(name != null){
-            return teamService.getTeamByName(name);
+            return teamService.getTeamByName(code, name);
         }
-        return teamService.getTeams();
+        return teamService.getTeams(code);
     }
 
     /**
@@ -59,8 +64,9 @@ public class TeamController {
      * @return <code>ResponseEntity&ltTeam&gt</code>
      */
     @PostMapping
-    public ResponseEntity<Team> addTeam(@RequestBody Team team){
-        Team createdTeam = teamService.addTeam(team);
+    public ResponseEntity<Team> addTeam(@RequestBody Team team,
+                                        @RequestParam(required = false) String season){
+        Team createdTeam = teamService.addTeam(seasonService.resolve(season), team);
         return new ResponseEntity<>(createdTeam, HttpStatus.CREATED);
     }
 
@@ -79,8 +85,9 @@ public class TeamController {
      * @return <code>ResponseEntity&ltTeam&gt</code>
      */
     @PutMapping
-    public ResponseEntity<Team> updateTeam(@RequestBody Team team){
-        Team updatedTeam = teamService.updateTeam(team);
+    public ResponseEntity<Team> updateTeam(@RequestBody Team team,
+                                           @RequestParam(required = false) String season){
+        Team updatedTeam = teamService.updateTeam(seasonService.resolve(season), team);
         if (updatedTeam == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }else {
@@ -99,9 +106,10 @@ public class TeamController {
      * @return <code>ResponseEntity&ltString&gt</code>
      */
     @DeleteMapping("/{teamName}")
-    public ResponseEntity<String> deleteTeam(@PathVariable String teamName){
+    public ResponseEntity<String> deleteTeam(@PathVariable String teamName,
+                                             @RequestParam(required = false) String season){
         try {
-            teamService.removeTeam(teamName);
+            teamService.removeTeam(seasonService.resolve(season), teamName);
         }catch (TeamNotFoundException e){
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }catch (Exception e){

@@ -41,11 +41,11 @@ public class PlayerCompareMapper implements Function<Player, PlayerCompareDTO> {
         Double xag = player.getXag(); //expected assist goals
 
         //Stats per 90 minutes
-        Double glsPerNinety = ninetys == 0.0 ? 0.0 : gls/ninetys;
-        Double astPerNinety = ninetys == 0.0 ? 0.0 : ast/ninetys;
-        Double xagPerNinety = ninetys == 0.0 ? 0.0 : xag/ninetys;
-        Double xgPerNinety = ninetys == 0.0 ? 0.0 : xg/ninetys;
-        Double npxgPerNinety = ninetys == 0.0 ? 0.0 : npxg/ninetys;
+        Double glsPerNinety = perNinety(gls, ninetys);
+        Double astPerNinety = perNinety(ast, ninetys);
+        Double xagPerNinety = perNinety(xag, ninetys);
+        Double xgPerNinety = perNinety(xg, ninetys);
+        Double npxgPerNinety = perNinety(npxg, ninetys);
 
         //Progression
         Integer progressiveCarries = player.getPrgc(); //Progression carries
@@ -53,12 +53,12 @@ public class PlayerCompareMapper implements Function<Player, PlayerCompareDTO> {
 
 
         //Progression per 90 minutes
-        Double progressiveCarriesPerNinety = ninetys == 0.0 ? 0.0 : progressiveCarries/ninetys;
-        Double progressivePassesPerNinety = ninetys == 0.0 ? 0.0 : progressivePasses/ninetys;
+        Double progressiveCarriesPerNinety = perNinety(progressiveCarries, ninetys);
+        Double progressivePassesPerNinety = perNinety(progressivePasses, ninetys);
 
         //Efficiency stats
-        Double goalEfficiency = (xg == 0.0) ? 0.0 : gls/xg;
-        Double assistEfficiency = (xag == 0.0) ? 0.0 : ast/xag;
+        Double goalEfficiency = ratio(gls, xg);
+        Double assistEfficiency = ratio(ast, xag);
 
         return new PlayerCompareDTO(
                 playerName,
@@ -84,5 +84,19 @@ public class PlayerCompareMapper implements Function<Player, PlayerCompareDTO> {
                 goalEfficiency,
                 assistEfficiency
         );
+    }
+
+    /** value per 90 minutes; null when the season has no such stat, 0 for players without minutes. */
+    public static Double perNinety(Number value, Number ninetys) {
+        if (value == null) return null;
+        if (ninetys == null || ninetys.doubleValue() == 0.0) return 0.0;
+        return value.doubleValue() / ninetys.doubleValue();
+    }
+
+    /** actual / expected; null when either is missing, 0 when nothing was expected. */
+    public static Double ratio(Number actual, Number expected) {
+        if (actual == null || expected == null) return null;
+        if (expected.doubleValue() == 0.0) return 0.0;
+        return actual.doubleValue() / expected.doubleValue();
     }
 }

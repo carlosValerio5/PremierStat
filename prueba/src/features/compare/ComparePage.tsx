@@ -1,18 +1,20 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { PlayerComparison, TeamComparison } from '@/api/types'
-import { usePlayers, useTeamComparison } from '@/api/queries'
+import { usePlayers, useTeamComparison, useTeams } from '@/api/queries'
 import PlayerSearch from '@/components/PlayerSearch'
 import { PageHead } from '@/components/page'
 import { EmptyNotice, ErrorNotice, Proof } from '@/components/states'
-import { CLUBS, clubBySlug, isKnownClub } from '@/lib/clubs'
+import { clubBySlug, clubsIn, isKnownClub } from '@/lib/clubs'
 import { fmtDec, nationCode, surname } from '@/lib/format'
-import { positionLabel, toComparison } from '@/lib/players'
+import { positionLabel, suggestedPairs, toComparison } from '@/lib/players'
 import { paths } from '@/lib/routes'
+import { useSeason } from '@/lib/season'
 
 interface Stat<T> {
   label: string
-  get: (row: T) => number
+  /** null when the season has no such stat (FPL seasons: npxG, penalties, progressive actions) */
+  get: (row: T) => number | null
   digits?: number
   /** Cards and similar: the smaller number wins */
   lowerIsBetter?: boolean
@@ -110,13 +112,6 @@ const TEAM_GROUPS: StatGroup<TeamComparison>[] = [
   },
 ]
 
-const SUGGESTIONS: [string, string][] = [
-  ['Erling Haaland', 'Cole Palmer'],
-  ['Bukayo Saka', 'Phil Foden'],
-  ['Declan Rice', 'Rodri'],
-  ['Martin Ødegaard', 'Bruno Fernandes'],
-]
-
 type Mode = 'players' | 'teams'
 
 export default function ComparePage() {
@@ -166,6 +161,8 @@ function PlayerCompare({ params, set }: { params: URLSearchParams; set: Setter }
   const p1 = params.get('p1')
   const p2 = params.get('p2')
   const players = usePlayers()
+  const { label, season } = useSeason()
+  const suggestions = suggestedPairs(season?.code, players.data)
   const a = players.data?.find((p) => p.name === p1)
   const b = players.data?.find((p) => p.name === p2)
   const rows: [PlayerComparison, PlayerComparison] | null = a && b ? [toComparison(a), toComparison(b)] : null
@@ -185,7 +182,7 @@ function PlayerCompare({ params, set }: { params: URLSearchParams; set: Setter }
           <EmptyNotice title="Pick two players">
             <p>Or start with an argument people are already having:</p>
             <ul className="mt-4 flex flex-wrap gap-3 font-sans">
-              {SUGGESTIONS.map(([a, b]) => (
+              {suggestions.map(([a, b]) => (
                 <li key={a}>
                   <Link to={paths.comparePlayers(a, b)} className="font-display block border-2 border-ink px-4 pt-2 pb-1.5 text-2xl text-ink hover:bg-ink hover:text-paper">
                     {surname(a)} <span className="text-red">v</span> {surname(b)}
@@ -208,14 +205,20 @@ function PlayerCompare({ params, set }: { params: URLSearchParams; set: Setter }
       ) : !rows ? (
         <div className="mt-10">
           <EmptyNotice title="Couldn’t find both">
-            {!a ? `“${p1}”` : `“${p2}”`} isn’t in the 2023/24 data. Pick the players from the search lists.
+            {!a ? `“${p1}”` : `“${p2}”`} isn’t in the {label} data. Pick the players from the search lists.
           </EmptyNotice>
         </div>
       ) : (
         <HeadToHead
           names={[rows[0].playerName, rows[1].playerName]}
           hrefs={[paths.player(rows[0].playerName), paths.player(rows[1].playerName)]}
-          profiles={rows.map((p) => `${positionLabel(p.position)} · ${clubBySlug(p.teamName).name} · ${nationCode(p.nation)} · ${p.age} · ${p.matchesPlayed} apps`) as [string, string]}
+          profiles={
+            rows.map((p) =>
+              [positionLabel(p.position), clubBySlug(p.teamName).name, p.nation && nationCode(p.nation), p.age, `${p.matchesPlayed} apps`]
+                .filter((part) => part !== null && part !== '')
+                .join(' · '),
+            ) as [string, string]
+          }
           rows={rows}
           groups={PLAYER_GROUPS}
         />
@@ -225,12 +228,14 @@ function PlayerCompare({ params, set }: { params: URLSearchParams; set: Setter }
 }
 
 function ClubSelect({ label, value, onChange }: { label: string; value: string; onChange: (slug: string) => void }) {
+  const teams = useTeams()
+  const clubs = clubsIn((teams.data ?? []).map((t) => t.name))
   return (
     <label className="agate flex items-center gap-2">
       <span className="sr-only">{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full border-b-2 border-rule bg-paper py-2 font-serif text-lg outline-none focus:border-red">
         <option value="">{label}</option>
-        {CLUBS.map((c) => (
+        {clubs.map((c) => (
           <option key={c.slug} value={c.slug}>
             {c.name}
           </option>
@@ -321,13 +326,20 @@ function HeadToHead<T>({
         <span className="font-display order-2 text-5xl text-red">v</span>
       </header>
 
-      {groups.map((group) => (
+      {groups
+        .map((group) => ({
+          ...group,
+          // Leave out lines the season has no data for, and groups left empty
+          stats: group.stats.filter((stat) => stat.get(rows[0]) !== null && stat.get(rows[1]) !== null),
+        }))
+        .filter((group) => group.stats.length > 0)
+        .map((group) => (
         <section key={group.title} className="mt-8">
           <h3 className="agate border-b-2 border-rule pb-1 text-center text-xs font-bold uppercase tracking-[0.08em]">{group.title}</h3>
           <ol>
             {group.stats.map((stat) => {
-              const a = stat.get(rows[0])
-              const b = stat.get(rows[1])
+              const a = stat.get(rows[0]) ?? 0
+              const b = stat.get(rows[1]) ?? 0
               const max = Math.max(Math.abs(a), Math.abs(b)) || 1
               const winner = stat.neutral || a === b ? 0 : (a > b) !== Boolean(stat.lowerIsBetter) ? 1 : 2
               const digits = stat.digits ?? 1

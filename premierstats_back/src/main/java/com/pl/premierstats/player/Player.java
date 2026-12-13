@@ -1,6 +1,7 @@
 package com.pl.premierstats.player;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.DynamicInsert;
 
 import java.util.Comparator;
 
@@ -12,12 +13,19 @@ import java.util.Comparator;
  * anotación <code>Transient</code> para que JPA no lo tome en cuenta al mapear los campos de la clase.
  */
 @Entity
+@DynamicInsert //leaves out null columns, so a player saved without a season gets the current one (DB default)
 @Table(name="players_data", schema = "csvs")
 public class Player {
 
     @Id
-    @Column(name="name", unique =true)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name="name", nullable = false)
     private String name;
+
+    //Season code, e.g. "2023-24"
+    private String season;
     private String nation;
     private String pos;
     private Integer age;
@@ -45,6 +53,10 @@ public class Player {
 
     @Column(name="z_xg")
     private Double zXg;
+
+    //FPL creativity index; only seasons loaded from FPL have it (they have no progressive passes)
+    private Double creativity;
+    private Double zCreativity;
 
     //This field is not present in the database
     @Transient
@@ -97,6 +109,33 @@ public class Player {
 
     //Getters and Setters
 
+    public Long getId() {
+        return id;
+    }
+
+    public String getSeason() {
+        return season;
+    }
+
+    public void setSeason(String season) {
+        this.season = season;
+    }
+
+    public Double getCreativity() {
+        return creativity;
+    }
+
+    public void setCreativity(Double creativity) {
+        this.creativity = creativity;
+    }
+
+    public Double getzCreativity() {
+        return zCreativity;
+    }
+
+    public void setzCreativity(Double zCreativity) {
+        this.zCreativity = zCreativity;
+    }
 
     public Double getzGoals() {
         return zGoals;

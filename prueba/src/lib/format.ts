@@ -52,3 +52,12 @@ export const fmtLongDate = (iso: string): string => longDateFormat.format(new Da
 export const fmtKickoff = (time: string): string => time.slice(0, 5)
 
 export const plural = (n: number, one: string, many = `${one}s`): string => `${fmtInt(n)} ${n === 1 ? one : many}`
+
+/** "just now", "12 min ago", "3 h ago", then the date: how fresh the data is. */
+export function fmtAgo(iso: string, now: number = Date.now()): string {
+  const minutes = Math.floor((now - new Date(iso).getTime()) / 60_000)
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return `${minutes} min ago`
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} h ago`
+  return `on ${fmtDate(iso.slice(0, 10))}`
+}

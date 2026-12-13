@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { Match, Player } from '@/api/types'
-import { fmtSigned, nationCode, ordinal, surname } from './format'
+import { fmtAgo, fmtSigned, nationCode, ordinal, surname } from './format'
 import { classifyPlayer, percentileRank, primaryPosition, searchPlayers, toComparison, xgDelta } from './players'
 import { rampVar } from './ramp'
 import { computeStandings, outcomeFor, parseScore, seasonFigures } from './standings'
 
 const match = (over: Partial<Match>): Match => ({
   match_id: 0,
+  season: '2023-24',
+  status: 'finished',
   wk: 1,
   day: 'Sat',
   date: '2023-08-12',
@@ -24,6 +26,8 @@ const match = (over: Partial<Match>): Match => ({
 })
 
 const player = (over: Partial<Player>): Player => ({
+  id: 1,
+  season: '2023-24',
   name: 'Test Player',
   nation: 'eng ENG',
   pos: 'FW',
@@ -43,7 +47,9 @@ const player = (over: Partial<Player>): Player => ({
   prgc: 30,
   prgp: 40,
   team: 'Arsenal',
+  creativity: null,
   zProgressivePasses: 0,
+  zCreativity: null,
   zAssists: 0,
   zXag: 0,
   zGoals: 0,
@@ -53,6 +59,14 @@ const player = (over: Partial<Player>): Player => ({
 })
 
 describe('format', () => {
+  it('says how long ago the data was refreshed', () => {
+    const now = Date.parse('2026-12-13T22:00:00Z')
+    expect(fmtAgo('2026-12-13T21:59:40Z', now)).toBe('just now')
+    expect(fmtAgo('2026-12-13T21:48:00Z', now)).toBe('12 min ago')
+    expect(fmtAgo('2026-12-13T19:00:00Z', now)).toBe('3 h ago')
+    expect(fmtAgo('2026-12-10T19:00:00Z', now)).toBe('on Thu 10 Dec')
+  })
+
   it('signs deltas with a true minus and rounds', () => {
     expect(fmtSigned(2.34)).toBe('+2.3')
     expect(fmtSigned(-1)).toBe('−1.0')
@@ -137,6 +151,8 @@ describe('players', () => {
     expect(classifyPlayer(player({ pos: 'GK' })).verdict).toBe('Unrated')
     expect(classifyPlayer(player({ pos: 'MF', prgc: 10, prgp: 100 })).verdict).toBe('Overperformer')
     expect(classifyPlayer(player({ pos: 'MF', prgc: 10, prgp: 10 })).verdict).toBe('Underperformer')
+    // No progression data (FPL seasons): judged on goals and assists against expectation
+    expect(classifyPlayer(player({ pos: 'MF', prgc: null, prgp: null, gls: 8, xg: 4 })).verdict).toBe('Overperformer')
     expect(classifyPlayer(player({ pos: 'DF', crdy: 6, crdr: 0 })).verdict).toBe('Aggressive')
     expect(classifyPlayer(player({ pos: 'DF', crdy: 1, crdr: 0 })).verdict).toBe('Pacifist')
   })

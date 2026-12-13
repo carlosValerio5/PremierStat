@@ -8,9 +8,10 @@ import { rampVar } from '@/lib/ramp'
 import { PageHead, Section } from '@/components/page'
 import { WhenReady } from '@/components/states'
 import { clubBySlug } from '@/lib/clubs'
-import { fmtDec, fmtSigned } from '@/lib/format'
+import { fmtDec, fmtInt, fmtSigned } from '@/lib/format'
 import { paths } from '@/lib/routes'
-import { computeStandings, type StandingRow } from '@/lib/standings'
+import { useSeason } from '@/lib/season'
+import { computeStandings, pointDeductions, type StandingRow } from '@/lib/standings'
 
 const tableColumns: Column<StandingRow>[] = [
   { id: 'pos', header: '#', title: 'Position', align: 'right', cell: (r) => <span className="text-ink-2">{r.position}</span>, sortValue: (r) => r.position, descFirst: false },
@@ -85,24 +86,43 @@ const statColumns: Column<Team>[] = [
   { id: 'crdr', header: 'Red', title: 'Red cards', align: 'right', cell: (t) => t.crdr, sortValue: (t) => t.crdr, hideBelow: 'sm' },
 ]
 
+/** Columns only FBref seasons have data for */
+const FULL_STATS_ONLY = new Set(['npxg', 'pk', 'prgp', 'prgc'])
+
+/** "after gameweek 15", from the latest matchweek with a result */
+const latestWeek = (rows: readonly { wk: number }[]): number => rows.reduce((max, m) => Math.max(max, m.wk), 0)
+
 export default function TeamsPage() {
   const matches = useMatches()
   const teams = useTeams()
-  const standings = useMemo(() => computeStandings(matches.data ?? []), [matches.data])
-  const champion = standings[0]
+  const { label, isLive, fullStats, season } = useSeason()
+  const seasonCode = season?.code
+  const standings = useMemo(
+    () => computeStandings(matches.data ?? [], pointDeductions(seasonCode)),
+    [matches.data, seasonCode],
+  )
+  const leader = standings[0]
+  const played = matches.data?.length ?? 0
+  const week = latestWeek(matches.data ?? [])
+  const deductions = standings.filter((r) => r.deducted > 0)
+  const shownStatColumns = fullStats ? statColumns : statColumns.filter((c) => !FULL_STATS_ONLY.has(c.id))
+  const tableCaption = isLive ? `${label} Premier League table after matchweek ${week}` : `${label} Premier League final table`
 
   return (
     <>
       <PageHead
-        title="The final table"
+        title={isLive ? 'The table' : 'The final table'}
         deck={
-          champion ? (
+          leader ? (
             <p>
-              {champion.club.name} won the title with {champion.points} points. The table is worked out from all 380 results,
-              with Everton’s eight-point and Nottingham Forest’s four-point deductions applied.
+              {isLive
+                ? `${leader.club.name} lead with ${leader.points} points after matchweek ${week}. The table is worked out from the ${fmtInt(played)} results so far and updates as matches finish.`
+                : `${leader.club.name} won the title with ${leader.points} points. The table is worked out from all ${fmtInt(played)} results.`}
+              {deductions.length > 0 &&
+                ` Points deductions applied: ${deductions.map((r) => `${r.club.name} −${r.deducted}`).join(', ')}.`}
             </p>
           ) : (
-            <p>Worked out from all 380 results of the 2023/24 season.</p>
+            <p>Worked out from the results of the {label} season.</p>
           )
         }
       />
@@ -112,7 +132,7 @@ export default function TeamsPage() {
             rows={standings}
             columns={tableColumns}
             rowKey={(r) => r.club.slug}
-            caption="2023/24 Premier League final table"
+            caption={tableCaption}
             defaultSort={{ id: 'pos', desc: false }}
             rowClassName={(r) => (r.position === 4 || r.position === 17 ? '!border-b-2 !border-rule' : '')}
             animate
@@ -124,14 +144,18 @@ export default function TeamsPage() {
         minus against: the ramp runs red for clubs that created more than they allowed.
       </p>
 
-      <Section id="team-stats" title="Club numbers" deck="Season totals for every squad. Sort any column.">
+      <Section
+        id="team-stats"
+        title="Club numbers"
+        deck={isLive ? 'Season totals so far for every squad. Sort any column.' : 'Season totals for every squad. Sort any column.'}
+      >
         <WhenReady queries={[teams]} what="the club stats">
           {() => (
             <DataTable
               rows={teams.data ?? []}
-              columns={statColumns}
+              columns={shownStatColumns}
               rowKey={(t) => t.name}
-              caption="2023/24 club statistics"
+              caption={`${label} club statistics`}
               defaultSort={{ id: 'gls', desc: true }}
             />
           )}

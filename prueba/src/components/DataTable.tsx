@@ -8,8 +8,8 @@ export interface Column<T> {
   title?: string
   align?: 'left' | 'right' | 'center'
   cell: (row: T, index: number) => ReactNode
-  /** Enables sorting on this column */
-  sortValue?: (row: T) => number | string
+  /** Enables sorting on this column; rows without a value (null) always sort last */
+  sortValue?: (row: T) => number | string | null
   /** Sort descending first (most stats read best high-to-low) */
   descFirst?: boolean
   className?: string
@@ -66,6 +66,7 @@ export default function DataTable<T>({
     return [...rows].sort((a, b) => {
       const va = get(a)
       const vb = get(b)
+      if (va === null || vb === null) return va === vb ? 0 : va === null ? 1 : -1
       const cmp = typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va).localeCompare(String(vb))
       return sort.desc ? -cmp : cmp
     })

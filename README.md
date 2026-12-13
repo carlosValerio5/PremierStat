@@ -13,7 +13,8 @@ The project is divided into different directories
 DataBase DDL statements to setup the data base structure.
 
 - <code>DataScraping</code><br/>
-Python module used to get players data from the web. Also this directory includes some notebooks used to clean the resulting data.
+The 2023/24 season: the original FBref scraper, the notebooks used to clean its data, and the CSVs `DataBase/import.sql` loads.
+  - `ingest/`: keeps the **current season** fresh from the official Fantasy Premier League API (see [Live data](#live-data-)).
 
 - <code>premierstats_back</code>/<br/>
 BackEnd logic for app's API
@@ -32,7 +33,8 @@ Folder with the front end code: React 19 + TypeScript + Vite + Tailwind CSS 4, w
    - Create a postgresql database. <br/>
    - Grant all privileges on the database to your user. <br />
    - Run this command from the <code>DataBase</code> directory to setup the data: <br />
-   <code>psql -vscriptdir=["absolute path to the dir in which the script is located"] -f import.sql</code>
+   <code>psql -vscriptdir=["absolute path to the dir in which the script is located"] -f import.sql</code><br/>
+   - Later schema changes (seasons, the ingest tables) live in `premierstats_back/src/main/resources/db/migration` and are applied by Flyway when the API starts.
 3. Go to the premierstats_back folder<br/>
    - Set the spring active profile environment variable:<br/>
    <code>SPRING_PROFILES_ACTIVE</code> = dev or test. (test enables junit testing but needs the database url to be changed manually in the application-test.properties file)<br/>
@@ -51,7 +53,24 @@ Folder with the front end code: React 19 + TypeScript + Vite + Tailwind CSS 4, w
   - Other scripts: <code>npm test</code> (unit tests), <code>npm run lint</code>, <code>npm run typecheck</code>, <code>npm run build</code>.
 5. Enjoy!!!
 
+## Live data 📡
+The current season is refreshed automatically from the official Fantasy Premier League API (free, no key):
+player season totals (goals, assists, xG, xA, minutes, cards), every fixture and result, and per-gameweek stats
+that give each match its xG.
+
+- **Schedule:** `.github/workflows/data-refresh.yml` runs every 20 minutes from 11:00 to 23:59 UTC, so results land within about half an hour of the final whistle, plus a full re-read every night at 03:30 UTC that picks up FPL's corrections. A run with nothing new writes nothing.
+- **Where it writes:** straight into the API's PostgreSQL database, in one transaction per run. The API serves it at once; no redeploy needed.
+- **Setup:** add a repository secret `INGEST_DATABASE_URL` with a `postgresql://user:password@host:port/database` URL for the production database (the API's JDBC `DB_URL` won't work here). Until it is set, scheduled runs skip with a warning.
+- **Run it by hand:**
+  ```bash
+  cd DataScraping && pip install -r ingest/requirements.txt
+  INGEST_DATABASE_URL=postgresql://... python -m ingest.main          # add --full to re-read every gameweek
+  python -m unittest discover -s ingest/tests -t .                     # tests; set INGEST_TEST_DATABASE_URL to include the database test
+  ```
+- **Seasons:** every row carries a season. The API answers for the current season unless a request adds `?season=2023-24`, and `GET /api/v1/season` lists the seasons with when each was last updated. The site has a season switch in the masthead.
+- **What FPL doesn't publish:** penalties scored, npxG, progressive carries and passes, attendance and referees. Those stay empty for FPL seasons and the site hides them; the playmaker score uses FPL's creativity index in place of progressive passes.
+- GitHub pauses scheduled workflows in a repository with no commits for 60 days; re-enable it from the Actions tab if that happens.
+
 ## Comming Soon
 **ML Predictions**<br/>
 **JWT Authentication**<br/>
-**WebScraping Automated job**<br/>

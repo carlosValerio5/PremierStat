@@ -13,7 +13,7 @@ function Notice({ title, children }: { title: string; children: React.ReactNode 
 export function NotFound() {
   return (
     <Notice title="Page not in this edition">
-      <p>That page isn’t in the 2023/24 edition. The link may be old, or the name may be spelled differently.</p>
+      <p>That page isn’t in this edition. The link may be old, or the name may be spelled differently.</p>
       <p className="mt-4 font-sans text-base">
         <Link className="underline hover:text-red" to={paths.home}>
           Back to the front page

@@ -6,12 +6,15 @@ import DataTable, { type Column, type SortState } from '@/components/DataTable'
 import { PageHead } from '@/components/page'
 import { rampVar } from '@/lib/ramp'
 import { EmptyNotice, WhenReady } from '@/components/states'
-import { CLUBS, clubBySlug } from '@/lib/clubs'
+import { clubBySlug, clubsIn } from '@/lib/clubs'
 import { fmtDec, fmtInt, fmtSigned, nationCode } from '@/lib/format'
 import { playsPosition, POSITION_NAMES, POSITIONS, searchKey, xgDelta, type Position } from '@/lib/players'
 import { paths } from '@/lib/routes'
+import { useSeason } from '@/lib/season'
 
 const PAGE_SIZE = 40
+/** Columns only FBref seasons have data for */
+const FULL_STATS_ONLY = new Set(['prgp', 'prgc'])
 
 const columns: Column<Player>[] = [
   {
@@ -67,14 +70,15 @@ const isPosition = (value: string | null): value is Position => POSITIONS.includ
 
 export default function PlayersPage() {
   const players = usePlayers()
+  const { label, isLive } = useSeason()
   return (
     <>
       <PageHead
         title="Every player"
         deck={
           <p>
-            All {players.data ? fmtInt(players.data.length) : ''} players who appeared in the 2023/24 Premier League. Sort
-            any column, filter by position or club, or open a player for the full story.
+            All {players.data ? fmtInt(players.data.length) : ''} players who {isLive ? 'have appeared' : 'appeared'} in
+            the {label} Premier League. Sort any column, filter by position or club, or open a player for the full story.
           </p>
         }
       />
@@ -87,6 +91,9 @@ export default function PlayersPage() {
 
 function PlayerTable({ players }: { players: Player[] }) {
   const [params, setParams] = useSearchParams()
+  const { label, fullStats } = useSeason()
+  const clubs = useMemo(() => clubsIn(players.map((p) => p.team)), [players])
+  const shownColumns = useMemo(() => (fullStats ? columns : columns.filter((c) => !FULL_STATS_ONLY.has(c.id))), [fullStats])
   const query = params.get('q') ?? ''
   const position = isPosition(params.get('pos')) ? (params.get('pos') as Position) : null
   const club = params.get('club') ?? ''
@@ -161,7 +168,7 @@ function PlayerTable({ players }: { players: Player[] }) {
             className="border-2 border-ink bg-paper px-2 py-1 font-semibold"
           >
             <option value="">All clubs</option>
-            {CLUBS.map((c) => (
+            {clubs.map((c) => (
               <option key={c.slug} value={c.slug}>
                 {c.name}
               </option>
@@ -178,14 +185,14 @@ function PlayerTable({ players }: { players: Player[] }) {
 
       {filtered.length === 0 ? (
         <EmptyNotice title="No one by that name">
-          No 2023/24 player matches those filters. Try a surname only, or clear the position and club.
+          No {label} player matches those filters. Try a surname only, or clear the position and club.
         </EmptyNotice>
       ) : (
         <DataTable
           rows={filtered}
-          columns={columns}
+          columns={shownColumns}
           rowKey={(p) => p.name}
-          caption="2023/24 Premier League players"
+          caption={`${label} Premier League players`}
           sort={sort}
           onSortChange={(next) => update({ sort: next.id, dir: next.desc ? null : 'asc' })}
           page={page}

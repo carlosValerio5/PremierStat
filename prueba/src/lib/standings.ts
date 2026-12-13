@@ -23,13 +23,18 @@ export interface StandingRow {
 }
 
 /**
- * Points deductions the results alone can't show, keyed by fixture name.
+ * Points deductions the results alone can't show, by season code and fixture name.
  * 2023/24: Everton −8 (two financial breaches), Nottingham Forest −4.
  */
-export const POINT_DEDUCTIONS_2023_24: Readonly<Record<string, number>> = {
-  Everton: 8,
-  "Nott'ham Forest": 4,
+export const POINT_DEDUCTIONS: Readonly<Record<string, Readonly<Record<string, number>>>> = {
+  '2023-24': {
+    Everton: 8,
+    "Nott'ham Forest": 4,
+  },
 }
+
+export const pointDeductions = (season: string | undefined): Readonly<Record<string, number>> =>
+  (season && POINT_DEDUCTIONS[season]) || {}
 
 /** "2–1" (en dash, hyphen or minus) → [2, 1]; null when unplayed or malformed */
 export function parseScore(score: string | null | undefined): [number, number] | null {
@@ -52,7 +57,7 @@ export function outcomeFor(match: Match, short: string): Outcome | null {
 /** Builds the league table from results: points, then goal difference, then goals scored. */
 export function computeStandings(
   matches: readonly Match[],
-  deductions: Readonly<Record<string, number>> = POINT_DEDUCTIONS_2023_24,
+  deductions: Readonly<Record<string, number>> = {},
 ): StandingRow[] {
   const table = new Map<string, Omit<StandingRow, 'position'>>()
 

@@ -1,16 +1,17 @@
 import { useMemo } from 'react'
 import { Link, useParams } from 'react-router'
 import type { Player } from '@/api/types'
-import { useMatches, usePlayers, useTeams } from '@/api/queries'
+import { useFixtures, useMatches, usePlayers, useTeams } from '@/api/queries'
 import DataTable, { type Column } from '@/components/DataTable'
 import { FormStrip } from '@/components/charts'
 import { FactList, PageHead, Section, Stamp } from '@/components/page'
 import { EmptyNotice, Proof, WhenReady } from '@/components/states'
 import { ResultRow } from '@/features/matches/ResultRow'
 import { clubBySlug, isKnownClub } from '@/lib/clubs'
-import { fmtDec, fmtInt, fmtSigned, ordinal } from '@/lib/format'
+import { fmtDate, fmtDec, fmtInt, fmtSigned, ordinal } from '@/lib/format'
 import { paths } from '@/lib/routes'
-import { computeStandings } from '@/lib/standings'
+import { useSeason } from '@/lib/season'
+import { computeStandings, pointDeductions } from '@/lib/standings'
 
 const squadColumns: Column<Player>[] = [
   {
@@ -34,14 +35,18 @@ const squadColumns: Column<Player>[] = [
   { id: 'xag', header: 'xAG', title: 'Expected assisted goals', align: 'right', cell: (p) => <span className="text-ink-2">{fmtDec(p.xag)}</span>, sortValue: (p) => p.xag, hideBelow: 'md' },
 ]
 
+/** How many upcoming fixtures a club page lists */
+const UPCOMING = 5
+
 export default function TeamPage() {
   const { slug = '' } = useParams()
+  const { label } = useSeason()
   if (!isKnownClub(slug)) {
     return (
       <div className="pt-8">
         <EmptyNotice title="No such club this season">
           <p>
-            That club wasn’t in the 2023/24 Premier League.{' '}
+            That club isn’t in the {label} Premier League.{' '}
             <Link to={paths.teams} className="font-sans underline hover:text-red">
               See all twenty clubs
             </Link>
@@ -57,14 +62,24 @@ export default function TeamPage() {
 function ClubStory({ slug }: { slug: string }) {
   const club = clubBySlug(slug)
   const matches = useMatches()
+  const upcoming = useFixtures()
   const teams = useTeams()
   const players = usePlayers()
+  const { label, isLive, season } = useSeason()
+  const seasonCode = season?.code
 
-  const standings = useMemo(() => computeStandings(matches.data ?? []), [matches.data])
+  const standings = useMemo(
+    () => computeStandings(matches.data ?? [], pointDeductions(seasonCode)),
+    [matches.data, seasonCode],
+  )
   const row = standings.find((r) => r.club.slug === slug)
   const fixtures = useMemo(
     () => (matches.data ?? []).filter((m) => m.home === club.short || m.away === club.short),
     [matches.data, club.short],
+  )
+  const nextFixtures = useMemo(
+    () => (upcoming.data ?? []).filter((m) => m.home === club.short || m.away === club.short).slice(0, UPCOMING),
+    [upcoming.data, club.short],
   )
   const squad = useMemo(() => (players.data ?? []).filter((p) => p.team === slug), [players.data, slug])
   const stats = teams.data?.find((t) => t.name === slug)
@@ -73,11 +88,17 @@ function ClubStory({ slug }: { slug: string }) {
 
   const stamp = row
     ? row.position === 1
-      ? 'Champions'
+      ? isLive
+        ? 'Top of the table'
+        : 'Champions'
       : row.position >= 18
-        ? 'Relegated'
+        ? isLive
+          ? 'Bottom three'
+          : 'Relegated'
         : row.position <= 4
-          ? 'Champions League'
+          ? isLive
+            ? 'Top four'
+            : 'Champions League'
           : ordinal(row.position)
     : null
 
@@ -88,12 +109,13 @@ function ClubStory({ slug }: { slug: string }) {
         deck={
           row ? (
             <p>
-              Finished {ordinal(row.position)} on {row.points} points{row.deducted > 0 ? ` after a ${row.deducted}-point deduction` : ''}:{' '}
+              {isLive ? `${ordinal(row.position)} after ${row.played} matches,` : `Finished ${ordinal(row.position)}`} on{' '}
+              {row.points} points{row.deducted > 0 ? ` after a ${row.deducted}-point deduction` : ''}:{' '}
               {row.won} wins, {row.drawn} draws, {row.lost} defeats. Scored {row.goalsFor}, conceded {row.goalsAgainst}, from
               chances worth {row.xgFor.toFixed(1)} and {row.xgAgainst.toFixed(1)} expected goals.
             </p>
           ) : (
-            <p>The 2023/24 season, match by match.</p>
+            <p>The {label} season, match by match.</p>
           )
         }
         aside={stamp && <Stamp tone={row && row.position >= 18 ? 'ink' : 'red'}>{stamp}</Stamp>}
@@ -111,6 +133,21 @@ function ClubStory({ slug }: { slug: string }) {
                       <ResultRow key={match.match_id} match={match} showDate heading={`Matchweek ${match.wk}`} />
                     ))}
                   </ol>
+                  {nextFixtures.length > 0 && (
+                    <>
+                      <h3 className="font-display mt-8 text-2xl">Coming up</h3>
+                      <ol className="mt-2 max-w-3xl border-t border-rule">
+                        {nextFixtures.map((match) => (
+                          <ResultRow
+                            key={match.match_id}
+                            match={match}
+                            compact
+                            heading={`Matchweek ${match.wk} · ${fmtDate(match.date)}`}
+                          />
+                        ))}
+                      </ol>
+                    </>
+                  )}
                 </>
               )}
             </WhenReady>
@@ -123,7 +160,7 @@ function ClubStory({ slug }: { slug: string }) {
                   rows={squad}
                   columns={squadColumns}
                   rowKey={(p) => p.name}
-                  caption={`${club.name} squad, 2023/24`}
+                  caption={`${club.name} squad, ${label}`}
                   defaultSort={{ id: 'min', desc: true }}
                 />
               )}
@@ -139,10 +176,10 @@ function ClubStory({ slug }: { slug: string }) {
               facts={[
                 { label: 'Goals', value: stats.gls, note: `${fmtDec(stats.xg)} xG` },
                 { label: 'Assists', value: stats.ast, note: `${fmtDec(stats.xag)} xAG` },
-                { label: 'Penalties scored', value: stats.pk },
+                ...(stats.pk !== null ? [{ label: 'Penalties scored', value: stats.pk }] : []),
                 { label: 'Goal difference', value: row ? fmtSigned(row.goalDifference, 0) : '–' },
-                { label: 'Progressive passes', value: fmtInt(stats.prgp) },
-                { label: 'Progressive carries', value: fmtInt(stats.prgc) },
+                ...(stats.prgp !== null ? [{ label: 'Progressive passes', value: fmtInt(stats.prgp) }] : []),
+                ...(stats.prgc !== null ? [{ label: 'Progressive carries', value: fmtInt(stats.prgc) }] : []),
                 { label: 'Yellow cards', value: stats.crdy },
                 { label: 'Red cards', value: stats.crdr },
                 { label: 'Average age', value: fmtDec(stats.age) },

@@ -1,6 +1,8 @@
 package com.pl.premierstats.compare;
 
 import com.pl.premierstats.player.PlayerCompareDTO;
+import com.pl.premierstats.season.SeasonNotFoundException;
+import com.pl.premierstats.season.SeasonService;
 import com.pl.premierstats.team.TeamCompareDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -17,6 +19,7 @@ import java.util.Map;
 public class CompareController {
 
     private final CompareService compareService;
+    private final SeasonService seasonService;
 
     /**
      * @param compareService
@@ -26,8 +29,9 @@ public class CompareController {
      * <b>CompareService</b>.
      */
     @Autowired
-    public CompareController(CompareService compareService) {
+    public CompareController(CompareService compareService, SeasonService seasonService) {
         this.compareService = compareService;
+        this.seasonService = seasonService;
     }
 
 
@@ -48,12 +52,13 @@ public class CompareController {
      *
      */
     @RequestMapping(method= RequestMethod.GET ,params={"player1", "player2"})
-    public ResponseEntity<?> comparePlayer(@RequestParam String player1, @RequestParam String player2) {
+    public ResponseEntity<?> comparePlayer(@RequestParam String player1, @RequestParam String player2,
+                                           @RequestParam(required = false) String season) {
         List<PlayerCompareDTO> comparablePlayers;
 
         try{
-            comparablePlayers = compareService.comparePlayers(Arrays.asList(player1, player2));
-        }catch (PlayerNotFoundException e){
+            comparablePlayers = compareService.comparePlayers(seasonService.resolve(season), Arrays.asList(player1, player2));
+        }catch (PlayerNotFoundException | SeasonNotFoundException e){
             return notFound(e.getMessage());
         }catch (Exception e){
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
@@ -75,12 +80,13 @@ public class CompareController {
      * @return
      */
     @RequestMapping(method=RequestMethod.GET, params={"team1", "team2"})
-    public ResponseEntity<?> compareTeam(@RequestParam String team1, @RequestParam String team2){
+    public ResponseEntity<?> compareTeam(@RequestParam String team1, @RequestParam String team2,
+                                         @RequestParam(required = false) String season){
         List<TeamCompareDTO> comparableTeams;
 
         try{
-            comparableTeams = compareService.compareTeams(Arrays.asList(team1, team2));
-        }catch (TeamNotFoundException e){
+            comparableTeams = compareService.compareTeams(seasonService.resolve(season), Arrays.asList(team1, team2));
+        }catch (TeamNotFoundException | SeasonNotFoundException e){
             return notFound(e.getMessage());
         }catch (Exception e){
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);

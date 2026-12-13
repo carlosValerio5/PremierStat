@@ -29,8 +29,8 @@ public class MatchService {
      *
      * @return <code>List&ltMatch&gt</code>
      */
-    public List<Match> getMatches() {
-        return matchRepository.findAll();
+    public List<Match> getMatches(String season) {
+        return matchRepository.findBySeason(season);
     }
 
     /**
@@ -59,8 +59,8 @@ public class MatchService {
      * @param team
      * @return <code>&ltMatch&gt</code>
      */
-    public List<Match> getMatchesByTeam(String team) {
-        return matchRepository.findAll().stream().filter(
+    public List<Match> getMatchesByTeam(String season, String team) {
+        return matchRepository.findBySeason(season).stream().filter(
                 match -> match.getAway().toLowerCase().contains(team.toLowerCase())
                         || match.getHome().toLowerCase().contains(team.toLowerCase())
         ).collect(Collectors.toList());
@@ -74,9 +74,9 @@ public class MatchService {
      * @param venue
      * @return <code>List&ltMatch&gt</code>
      */
-    public List<Match> getMatchesByVenue(String venue) {
-        return matchRepository.findAll().stream().filter(
-                match -> match.getVenue().toLowerCase().contains(venue.toLowerCase())
+    public List<Match> getMatchesByVenue(String season, String venue) {
+        return matchRepository.findBySeason(season).stream().filter(
+                match -> match.getVenue() != null && match.getVenue().toLowerCase().contains(venue.toLowerCase())
         ).collect(Collectors.toList());
     }
 
@@ -88,9 +88,9 @@ public class MatchService {
      * @param date
      * @return <code>List&ltMatch&gt</code>
      */
-    public List<Match> getMatchesByDate(LocalDate date) {
-        return matchRepository.findAll().stream().filter(
-                match -> match.getDate().equals(date)
+    public List<Match> getMatchesByDate(String season, LocalDate date) {
+        return matchRepository.findBySeason(season).stream().filter(
+                match -> date.equals(match.getDate())
         ).collect(Collectors.toList());
     }
 
@@ -106,8 +106,8 @@ public class MatchService {
      * @return <code>List&ltMatch&gt</code>
      */
     //Get matches by team AND date, team can match with away and home team
-    public List<Match> getMatchesByDateAndTeam(LocalDate date, String team) {
-        return matchRepository.findAll().stream().filter(
+    public List<Match> getMatchesByDateAndTeam(String season, LocalDate date, String team) {
+        return matchRepository.findBySeason(season).stream().filter(
                 match -> match.getDate().equals(date)
                         && match.getAway().toLowerCase().contains(team.toLowerCase())
                         || match.getHome().toLowerCase().contains(team.toLowerCase())
@@ -159,11 +159,11 @@ public class MatchService {
      * @param param
      * @return <code>List&ltMatch&gt</code>
      */
-    public List<Match> getMatchesByParams(String param){
+    public List<Match> getMatchesByParams(String season, String param){
         if(param != null && !param.isEmpty()){
-            return matchRepository.searchAll(param);
+            return matchRepository.searchAll(season, param);
         }
-        return matchRepository.findAll();
+        return matchRepository.findBySeason(season);
     }
 
     /**

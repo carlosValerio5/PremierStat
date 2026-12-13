@@ -18,22 +18,34 @@ import {
   primaryPosition,
 } from '@/lib/players'
 import { paths } from '@/lib/routes'
+import { useSeason } from '@/lib/season'
 
 /** Minutes needed to count in percentile comparisons (ten full matches). */
 const PEER_MINUTES = 900
 
-const PER90_METRICS: { id: string; label: string; get: (p: Player) => number; digits: number }[] = [
+interface Metric {
+  id: string
+  label: string
+  get: (p: Player) => number
+  digits: number
+  /** FBref seasons have progressive actions; FPL seasons have the creativity index instead */
+  only?: 'full' | 'fpl'
+}
+
+const PER90_METRICS: Metric[] = [
   { id: 'gls', label: 'Goals', get: (p) => per90(p.gls, p.ninetys), digits: 2 },
   { id: 'xg', label: 'Expected goals', get: (p) => per90(p.xg, p.ninetys), digits: 2 },
   { id: 'ast', label: 'Assists', get: (p) => per90(p.ast, p.ninetys), digits: 2 },
   { id: 'xag', label: 'Expected assists', get: (p) => per90(p.xag, p.ninetys), digits: 2 },
-  { id: 'prgp', label: 'Progressive passes', get: (p) => per90(p.prgp, p.ninetys), digits: 1 },
-  { id: 'prgc', label: 'Progressive carries', get: (p) => per90(p.prgc, p.ninetys), digits: 1 },
+  { id: 'prgp', label: 'Progressive passes', get: (p) => per90(p.prgp ?? 0, p.ninetys), digits: 1, only: 'full' },
+  { id: 'prgc', label: 'Progressive carries', get: (p) => per90(p.prgc ?? 0, p.ninetys), digits: 1, only: 'full' },
+  { id: 'creativity', label: 'FPL creativity', get: (p) => per90(p.creativity ?? 0, p.ninetys), digits: 1, only: 'fpl' },
 ]
 
 export default function PlayerPage() {
   const { name = '' } = useParams()
   const players = usePlayers()
+  const { label } = useSeason()
   return (
     <WhenReady queries={[players]} what="this player">
       {() => {
@@ -42,7 +54,7 @@ export default function PlayerPage() {
           <PlayerStory player={player} all={players.data ?? []} />
         ) : (
           <div className="pt-8">
-            <EmptyNotice title={`No “${name}” in 2023/24`}>
+            <EmptyNotice title={`No “${name}” in ${label}`}>
               <p>That name isn’t in this season’s squads. Search for the player instead:</p>
               <div className="mt-4 max-w-sm font-sans">
                 <SearchToPlayer />
@@ -65,6 +77,8 @@ function PlayerStory({ player, all }: { player: Player; all: Player[] }) {
   const club = clubBySlug(player.team)
   const position = primaryPosition(player.pos)
   const verdict = classifyPlayer(player)
+  const { label, fullStats, isLive } = useSeason()
+  const metrics = PER90_METRICS.filter((m) => !m.only || (m.only === 'full') === fullStats)
 
   const peers = useMemo(
     () => all.filter((p) => primaryPosition(p.pos) === position && p.min >= PEER_MINUTES),
@@ -75,7 +89,7 @@ function PlayerStory({ player, all }: { player: Player; all: Player[] }) {
     [all, player],
   )
 
-  const percentileRows = PER90_METRICS.map((metric) => {
+  const percentileRows = metrics.map((metric) => {
     const value = metric.get(player)
     const pct = percentileRank(peers.map(metric.get), value)
     return {
@@ -97,8 +111,12 @@ function PlayerStory({ player, all }: { player: Player; all: Player[] }) {
     { key: 'zXg', label: 'Expected goals', value: player.zXg },
     { key: 'zAssists', label: 'Assists', value: player.zAssists },
     { key: 'zXag', label: 'Expected assists', value: player.zXag },
-    { key: 'zProg', label: 'Progressive passes', value: player.zProgressivePasses },
-  ].map((row) => ({
+    player.zProgressivePasses !== null
+      ? { key: 'zProg', label: 'Progressive passes', value: player.zProgressivePasses }
+      : { key: 'zCreativity', label: 'FPL creativity', value: player.zCreativity },
+  ]
+    .filter((row): row is { key: string; label: string; value: number } => row.value !== null)
+    .map((row) => ({
     ...row,
     display: fmtSigned(row.value),
     description: `${fmtSigned(row.value)} standard deviations from the league average`,
@@ -114,8 +132,10 @@ function PlayerStory({ player, all }: { player: Player; all: Player[] }) {
             <Link to={paths.team(club.slug)} className="font-semibold underline decoration-1 hover:text-red">
               {club.name}
             </Link>
-            , aged {player.age}, {nationCode(player.nation)}. {plural(player.mp, 'appearance')} and {fmtInt(player.min)} minutes
-            in 2023/24.
+            {player.age !== null && `, aged ${player.age}`}
+            {player.nation && `, ${nationCode(player.nation)}`}. {plural(player.mp, 'appearance')} and{' '}
+            {fmtInt(player.min)} minutes in {label}
+            {isLive && ' so far'}.
           </p>
         }
         aside={
@@ -155,13 +175,17 @@ function PlayerStory({ player, all }: { player: Player; all: Player[] }) {
                 labelWidth="10rem"
                 rows={[
                   { key: 'gls', label: 'Goals', actual: player.gls, expected: player.xg, description: `${player.gls} goals from ${player.xg.toFixed(1)} xG` },
-                  {
-                    key: 'npg',
-                    label: 'Non-penalty goals',
-                    actual: player.gls - player.pk,
-                    expected: player.npxg,
-                    description: `${player.gls - player.pk} non-penalty goals from ${player.npxg.toFixed(1)} npxG`,
-                  },
+                  ...(player.pk !== null && player.npxg !== null
+                    ? [
+                        {
+                          key: 'npg',
+                          label: 'Non-penalty goals',
+                          actual: player.gls - player.pk,
+                          expected: player.npxg,
+                          description: `${player.gls - player.pk} non-penalty goals from ${player.npxg.toFixed(1)} npxG`,
+                        },
+                      ]
+                    : []),
                   { key: 'ast', label: 'Assists', actual: player.ast, expected: player.xag, description: `${player.ast} assists from ${player.xag.toFixed(1)} xAG` },
                 ]}
               />
@@ -210,11 +234,12 @@ function PlayerStory({ player, all }: { player: Player; all: Player[] }) {
               { label: 'Minutes', value: fmtInt(player.min) },
               { label: 'Goals', value: player.gls, note: player.pk ? `${player.pk} pen.` : undefined },
               { label: 'Expected goals', value: fmtDec(player.xg) },
-              { label: 'Non-penalty xG', value: fmtDec(player.npxg) },
+              ...(player.npxg !== null ? [{ label: 'Non-penalty xG', value: fmtDec(player.npxg) }] : []),
               { label: 'Assists', value: player.ast },
               { label: 'Expected assists', value: fmtDec(player.xag) },
-              { label: 'Progressive passes', value: player.prgp },
-              { label: 'Progressive carries', value: player.prgc },
+              ...(player.prgp !== null ? [{ label: 'Progressive passes', value: player.prgp }] : []),
+              ...(player.prgc !== null ? [{ label: 'Progressive carries', value: player.prgc }] : []),
+              ...(player.creativity !== null ? [{ label: 'FPL creativity', value: fmtDec(player.creativity) }] : []),
               { label: 'Yellow cards', value: player.crdy },
               { label: 'Red cards', value: player.crdr },
             ]}
