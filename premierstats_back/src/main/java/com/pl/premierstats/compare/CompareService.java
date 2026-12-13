@@ -13,7 +13,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Component
 public class CompareService {
@@ -38,12 +39,14 @@ public class CompareService {
      * Busca jugadores y los transforma a la clase tipo PlayerCompareDTO.
      * <br/>
      * Esta funcion recibe nombres de jugadores en forma de una lista e intenta recuperarlos
-     * de la base de datos. Si se encuentra un match para el jugador este será "mapeado", a
+     * de la base de datos. Cada nombre se resuelve primero por coincidencia exacta (ignorando
+     * mayúsculas y minúsculas); solo si no existe se acepta un nombre parcial, y únicamente
+     * cuando coincide con un solo jugador. Si se encuentra el jugador este será "mapeado" a
      * la clase PlayerCompareDTO para solo regresar los datos necesarios para la comparación.
      *
      * @param playerNames
      * @return <code>List&ltPlayerCompareDTO&gt</code>
-     * @throws PlayerNotFoundException Si los nombres proporcionados no coinciden con ningun jugador.
+     * @throws PlayerNotFoundException Si algún nombre no coincide con ningún jugador o es ambiguo.
      */
     public List<PlayerCompareDTO> comparePlayers(List<String> playerNames) throws PlayerNotFoundException{
 
@@ -55,14 +58,13 @@ public class CompareService {
 
 
         for (String name : playerNames) {
-            Optional<Player> foundPlayer = playerRepository.findTop1ByNameContainingIgnoreCase(name);
+            Player player = resolveByName(name, "player",
+                    playerRepository::findByNameIgnoreCase,
+                    playerRepository::findTop5ByNameContainingIgnoreCaseOrderByNameAsc,
+                    Player::getName,
+                    PlayerNotFoundException::new);
 
-            foundPlayer.ifPresent(player -> compareDTOs.add(playerCompareMapper.apply(player)));
-
-        }
-
-        if(compareDTOs.isEmpty() || compareDTOs.size() == 1) {
-            throw new PlayerNotFoundException("There are no players with this name.");
+            compareDTOs.add(playerCompareMapper.apply(player));
         }
 
         return compareDTOs;
@@ -77,7 +79,9 @@ public class CompareService {
      * transforman a instancias de la clase <code>TeamCompareDTO</code>.
      * @param teamNames
      * @return <code>List&ltTeamCompareDTO&gt</code>
-     * @throws TeamNotFoundException Si no se encuentran coincidencias para los nombres proporcionados.
+     * Al igual que con los jugadores, primero se busca una coincidencia exacta y solo se acepta
+     * un nombre parcial cuando coincide con un único equipo.
+     * @throws TeamNotFoundException Si algún nombre no coincide con ningún equipo o es ambiguo.
      */
     public List<TeamCompareDTO> compareTeams(List<String> teamNames) throws TeamNotFoundException{
 
@@ -87,15 +91,52 @@ public class CompareService {
         TeamCompareMapper teamCompareMapper = new TeamCompareMapper();
 
         for (String name : teamNames) {
-            Optional<Team> foundTeam = teamRepository.findTop1ByNameIgnoreCaseContaining(name);
+            Team team = resolveByName(name, "team",
+                    teamRepository::findByNameIgnoreCase,
+                    teamRepository::findTop5ByNameContainingIgnoreCaseOrderByNameAsc,
+                    Team::getName,
+                    TeamNotFoundException::new);
 
-            foundTeam.ifPresent(team -> compareDTOs.add(teamCompareMapper.apply(team)));
-        }
-
-        if(compareDTOs.isEmpty() || compareDTOs.size() == 1) {
-            throw new TeamNotFoundException("There are no matching teams with this name");
+            compareDTOs.add(teamCompareMapper.apply(team));
         }
 
         return compareDTOs;
+    }
+
+    /**
+     * Resuelve un nombre a una sola entidad.
+     * <ol>
+     *     <li>Coincidencia exacta ignorando mayúsculas y minúsculas: si hay exactamente una, se usa.</li>
+     *     <li>Si no hay coincidencia exacta, se busca por subcadena y solo se acepta si hay un único resultado.</li>
+     *     <li>Si no hay resultados, o hay varios (nombre ambiguo), se lanza la excepción con un mensaje claro.</li>
+     * </ol>
+     */
+    private static <T, E extends Exception> T resolveByName(String rawName,
+                                                            String kind,
+                                                            Function<String, List<T>> exactLookup,
+                                                            Function<String, List<T>> partialLookup,
+                                                            Function<T, String> nameOf,
+                                                            Function<String, E> notFound) throws E {
+        String name = rawName == null ? "" : rawName.trim();
+        if (name.isEmpty()) {
+            throw notFound.apply("The " + kind + " name must not be empty.");
+        }
+
+        List<T> exact = exactLookup.apply(name);
+        if (exact.size() == 1) {
+            return exact.get(0);
+        }
+
+        List<T> candidates = exact.isEmpty() ? partialLookup.apply(name) : exact;
+        if (candidates.isEmpty()) {
+            throw notFound.apply("No " + kind + " found matching \"" + name + "\".");
+        }
+        if (candidates.size() > 1) {
+            String names = candidates.stream().map(nameOf).collect(Collectors.joining(", "));
+            throw notFound.apply("The " + kind + " name \"" + name + "\" is ambiguous; it matches "
+                    + names + (candidates.size() >= 5 ? " and possibly more" : "")
+                    + ". Use the full name.");
+        }
+        return candidates.get(0);
     }
 }
