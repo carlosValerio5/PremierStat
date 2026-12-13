@@ -1,0 +1,74 @@
+name: API - test and deploy to Heroku
+
+# Runs when backend code or its seed data changes on main, or by hand from the Actions tab.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'premierstats_back/**'
+      - 'DataBase/**'
+      - 'DataScraping/*.csv'
+  workflow_dispatch:
+
+concurrency:
+  group: api-deploy
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: premier_stat_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/premier_stat_test
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Load the season data into the test database
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d premier_stat_test -v scriptdir="$GITHUB_WORKSPACE/DataBase" -f DataBase/import.sql
+      - name: Run backend tests
+        working-directory: premierstats_back
+        run: |
+          chmod +x mvnw
+          ./mvnw -B test
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+      HEROKU_APP: ${{ vars.HEROKU_APP_NAME || 'premier-stat' }}
+      API_URL: ${{ vars.API_URL || 'https://premier-stat-caf8998e4069.herokuapp.com' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check the Heroku API key is set
+        run: |
+          if [ -z "$HEROKU_API_KEY" ]; then
+            echo "::error::Add a HEROKU_API_KEY repository secret (heroku authorizations:create)."
+            exit 1
+          fi
+      - name: Push the backend folder to Heroku
+        run: |
+          git subtree split --prefix premierstats_back -b heroku-deploy
+          git push --force "https://heroku:${HEROKU_API_KEY}@git.heroku.com/${HEROKU_APP}.git" heroku-deploy:refs/heads/main
+      - name: Check the live API answers
+        run: curl -fsS --retry 12 --retry-delay 15 --retry-all-errors "$API_URL/api/v1/team" > /dev/null
