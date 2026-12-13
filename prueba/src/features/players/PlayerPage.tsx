@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { ArrowRight } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 import type { Player } from '@/api/types'
 import { usePlayers } from '@/api/queries'
@@ -125,6 +126,22 @@ function PlayerStory({ player, all }: { player: Player; all: Player[] }) {
         }
       />
 
+      <dl className="mb-10 grid grid-cols-2 gap-x-6 gap-y-4 border-y-2 border-rule py-4 sm:grid-cols-4">
+        {[
+          { label: 'Goals', value: String(player.gls), expected: false },
+          { label: 'Expected goals', value: player.xg.toFixed(1), expected: true },
+          { label: 'Assists', value: String(player.ast), expected: false },
+          { label: 'Expected assists', value: player.xag.toFixed(1), expected: true },
+        ].map((figure) => (
+          <div key={figure.label} className="flex flex-col-reverse">
+            <dt className="agate mt-1 text-xs font-bold uppercase tracking-[0.06em] text-ink-2">{figure.label}</dt>
+            <dd className={`font-display text-[clamp(3.5rem,7vw,5.5rem)] ${figure.expected ? 'outline-type' : ''}`}>
+              {figure.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
       <div className="grid gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0">
           <Section
@@ -232,7 +249,7 @@ function PlayerStory({ player, all }: { player: Player; all: Player[] }) {
                 to={paths.team(club.slug)}
                 className="agate mt-2 inline-block text-sm font-semibold uppercase tracking-[0.06em] hover:text-red"
               >
-                Full {club.short} squad →
+                Full {club.short} squad<ArrowRight aria-hidden className="ml-1 inline size-3.5 align-[-0.1em]" strokeWidth={2.5} />
               </Link>
             </>
           )}

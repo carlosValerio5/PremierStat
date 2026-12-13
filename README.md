@@ -19,7 +19,12 @@ Python module used to get players data from the web. Also this directory include
 BackEnd logic for app's API
 
 - <code>prueba/</code><br/>
-Folder with the front end code.
+Folder with the front end code: React 19 + TypeScript + Vite + Tailwind CSS 4, with TanStack Query for data and visx for charts.
+  - `src/api/`: typed API client and cached queries (one fetch per dataset per visit)
+  - `src/lib/`: pure logic (league table from results, player classification, percentiles, formatting), unit-tested with Vitest
+  - `src/components/`: shared UI (masthead, player search, sortable table, charts, loading/error states)
+  - `src/features/`: one folder per section (home, players, teams, matches, compare)
+  - `src/styles/index.css`: design tokens for the pink "final" edition and the dark "night" edition
 
 ## Setup 💻 
 1. Clone the repository
@@ -39,10 +44,11 @@ Folder with the front end code.
      - <code>DB_PASSWORD</code> = the password to your database.
    - Start the server 
 4. Go to the <code>prueba</code> folder.
-  - run the command <code>npm i</code> to install the dependencies.
-  - Create a .env file and write the following statement:
-    <code>VITE_API_URL=http://localhost:8080</code> if your spring boot server is running in a different port change it.
-  - Finally start the server by running <code>npm run dev</code>
+  - run the command <code>npm i</code> to install the dependencies (Node 20.19+).
+  - The committed <code>.env</code> points <code>VITE_API_URL</code> at the hosted API. To use a local Spring Boot server, create <code>.env.local</code> with
+    <code>VITE_API_URL=http://localhost:8080</code> (change the port if yours differs).
+  - Start the dev server with <code>npm run dev</code>. It runs on port 5173, the port the API's CORS settings allow.
+  - Other scripts: <code>npm test</code> (unit tests), <code>npm run lint</code>, <code>npm run typecheck</code>, <code>npm run build</code>.
 5. Enjoy!!!
 
 ## Comming Soon

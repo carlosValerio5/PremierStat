@@ -7,23 +7,23 @@
    Night edition: black stock, pink ink. Follows the OS unless
    data-theme="final" | "night" is set on <html>. */
 :root {
-  --paper: #f5cbc6;
-  --paper-2: #ecbab4;
-  --paper-3: #e2a8a2;
+  --paper: #f2c4c8;
+  --paper-2: #e9b4b9;
+  --paper-3: #dea3a9;
   --ink: #1c1213;
   --ink-2: #553538;
   --rule: rgb(28 18 19 / 0.9);
   --hair: rgb(28 18 19 / 0.26);
   --red: #a8001c;
-  --red-bright: #d3122f;
   /* The one diverging ramp: over (red) / under (blue-black) */
   --over-3: #a8001c;
   --over-2: #c9404f;
   --over-1: #de8a8c;
-  --even: #d9b3ae;
-  --under-1: #9aa6bf;
-  --under-2: #55658c;
-  --under-3: #1f2d57;
+  --even: #d6b2b6;
+  /* under side: ink tints, so the sheet stays pink, black and one red */
+  --under-1: #b19598;
+  --under-2: #6e5558;
+  --under-3: #2e2022;
   --grain-opacity: 0.09;
   color-scheme: light;
 }
@@ -38,14 +38,13 @@
     --rule: rgb(245 203 198 / 0.85);
     --hair: rgb(245 203 198 / 0.22);
     --red: #ff6b78;
-    --red-bright: #ff8a94;
     --over-3: #ff6b78;
     --over-2: #d9505e;
     --over-1: #8f3c45;
-    --even: #4a3b3d;
-    --under-1: #46557a;
-    --under-2: #6f88c4;
-    --under-3: #a9bdf0;
+    --even: #3e3133;
+    --under-1: #5a4849;
+    --under-2: #957b79;
+    --under-3: #d4b8b4;
     --grain-opacity: 0.05;
     color-scheme: dark;
   }
@@ -60,16 +59,34 @@
   --rule: rgb(245 203 198 / 0.85);
   --hair: rgb(245 203 198 / 0.22);
   --red: #ff6b78;
-  --red-bright: #ff8a94;
   --over-3: #ff6b78;
   --over-2: #d9505e;
   --over-1: #8f3c45;
-  --even: #4a3b3d;
-  --under-1: #46557a;
-  --under-2: #6f88c4;
-  --under-3: #a9bdf0;
+  --even: #3e3133;
+  --under-1: #5a4849;
+  --under-2: #957b79;
+  --under-3: #d4b8b4;
   --grain-opacity: 0.05;
   color-scheme: dark;
+}
+
+/* Edition name in the masthead follows the active edition */
+.only-night {
+  display: none;
+}
+:root[data-theme="night"] .only-night {
+  display: inline;
+}
+:root[data-theme="night"] .only-final {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="final"]) .only-night {
+    display: inline;
+  }
+  :root:not([data-theme="final"]) .only-final {
+    display: none;
+  }
 }
 
 @theme inline {
@@ -81,7 +98,6 @@
   --color-rule: var(--rule);
   --color-hair: var(--hair);
   --color-red: var(--red);
-  --color-red-bright: var(--red-bright);
   --color-over-3: var(--over-3);
   --color-over-2: var(--over-2);
   --color-over-1: var(--over-1);
@@ -263,4 +279,9 @@
 @utility animate-ink-rev {
   animation: ink-in-rev 750ms var(--ease-press) both;
   animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+/* Soft edges where a horizontal strip scrolls under its frame */
+@utility fade-edges {
+  mask-image: linear-gradient(to right, transparent, black 1.75rem, black calc(100% - 1.75rem), transparent);
 }

@@ -73,13 +73,11 @@ export function FactList({ facts, className = '' }: { facts: Fact[]; className?:
   )
 }
 
-/** The red editorial stamp used for verdicts and results. */
+/** A reverse-out label block for verdicts and finishing positions. */
 export function Stamp({ children, tone = 'red' }: { children: ReactNode; tone?: 'red' | 'ink' }) {
   return (
     <span
-      className={`font-display inline-block -rotate-2 border-[3px] px-3 pt-1.5 pb-1 text-3xl ${
-        tone === 'red' ? 'border-red text-red' : 'border-ink text-ink'
-      }`}
+      className={`font-display inline-block px-3 pt-2 pb-1.5 text-3xl text-paper ${tone === 'red' ? 'bg-red' : 'bg-ink'}`}
     >
       {children}
     </span>

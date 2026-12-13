@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import type { Match } from '@/api/types'
 import { useMatches } from '@/api/queries'
@@ -119,17 +120,17 @@ function MatchReport({ match, all }: { match: Match; all: Match[] }) {
           <ul className="agate mt-8 space-y-2 text-sm font-semibold uppercase tracking-[0.06em]">
             <li>
               <Link to={paths.team(home.slug)} className="hover:text-red">
-                {home.name} season →
+                {home.name} season<ArrowRight aria-hidden className="ml-1 inline size-3.5 align-[-0.1em]" strokeWidth={2.5} />
               </Link>
             </li>
             <li>
               <Link to={paths.team(away.slug)} className="hover:text-red">
-                {away.name} season →
+                {away.name} season<ArrowRight aria-hidden className="ml-1 inline size-3.5 align-[-0.1em]" strokeWidth={2.5} />
               </Link>
             </li>
             <li>
               <Link to={paths.matchweek(match.wk)} className="hover:text-red">
-                Matchweek {match.wk} →
+                Matchweek {match.wk}<ArrowRight aria-hidden className="ml-1 inline size-3.5 align-[-0.1em]" strokeWidth={2.5} />
               </Link>
             </li>
           </ul>

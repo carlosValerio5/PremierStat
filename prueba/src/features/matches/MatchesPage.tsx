@@ -98,7 +98,7 @@ function Results({ matches }: { matches: Match[] }) {
         </div>
       </div>
 
-      <ul className="mx-auto mt-6 max-w-3xl" key={club || week}>
+      <ul className="mt-6 lg:grid lg:grid-cols-2 lg:gap-x-12" key={club || week}>
         {shown.map((match, i) => (
           <ResultRow
             key={match.match_id}
@@ -153,7 +153,7 @@ function WeekRail({ week, onChange }: { week: number | null; onChange: (wk: numb
         role="group"
         aria-label="Matchweek"
         onKeyDown={onKeyDown}
-        className="relative flex min-w-0 flex-1 snap-x snap-mandatory gap-0.5 overflow-x-auto scroll-smooth [scrollbar-width:none]"
+        className="fade-edges relative flex min-w-0 flex-1 snap-x snap-mandatory gap-0.5 overflow-x-auto scroll-smooth [scrollbar-width:none]"
       >
         {Array.from({ length: WEEKS }, (_, i) => i + 1).map((wk) => {
           const active = wk === week

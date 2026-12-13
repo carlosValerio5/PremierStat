@@ -1,0 +1,729 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T17:23:13+00:00",
+  "title": "Design System: PremierStat",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Football Pink",
+        "canonical": "#f2c4c8",
+        "oklch": "oklch(86.2% 0.053 12.4)",
+        "tonalRamp": [
+          "#1c0106",
+          "#3b191e",
+          "#5b363a",
+          "#7c5559",
+          "#9f767a",
+          "#c4989c",
+          "#e9bcc0",
+          "#fee8ea"
+        ]
+      },
+      "paper-2": {
+        "role": "neutral",
+        "displayName": "Pressed Pink",
+        "canonical": "#e9b4b9",
+        "oklch": "oklch(81.9% 0.062 12.2)",
+        "tonalRamp": [
+          "#1e0005",
+          "#3e161d",
+          "#5e3339",
+          "#805258",
+          "#a47378",
+          "#c9959b",
+          "#efb9be",
+          "#ffe8ea"
+        ]
+      },
+      "paper-3": {
+        "role": "neutral",
+        "displayName": "Proof Pink",
+        "canonical": "#dea3a9",
+        "oklch": "oklch(77.3% 0.070 12.1)",
+        "tonalRamp": [
+          "#1d0105",
+          "#40131c",
+          "#623138",
+          "#845056",
+          "#a87177",
+          "#cd9399",
+          "#f3b7bd",
+          "#ffe8ea"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Press Black",
+        "canonical": "#1c1213",
+        "oklch": "oklch(19.6% 0.017 12.1)",
+        "tonalRamp": [
+          "#110809",
+          "#2d2223",
+          "#4a3e40",
+          "#6a5d5f",
+          "#8c7e80",
+          "#afa1a2",
+          "#d4c5c6",
+          "#faeaeb"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Faded Ink",
+        "canonical": "#553538",
+        "oklch": "oklch(36.8% 0.046 13.4)",
+        "tonalRamp": [
+          "#1a0306",
+          "#381b1e",
+          "#58383b",
+          "#795759",
+          "#9c777a",
+          "#c09a9c",
+          "#e6bdc0",
+          "#ffe8e9"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Column Rule",
+        "canonical": "rgb(28 18 19 / 0.9)",
+        "note": "Alpha ink; tint of ink."
+      },
+      "hair": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgb(28 18 19 / 0.26)",
+        "note": "Alpha ink; tint of ink."
+      },
+      "red": {
+        "role": "primary",
+        "displayName": "Late Edition Red",
+        "canonical": "#a8001c",
+        "oklch": "oklch(46.1% 0.187 24.2)",
+        "tonalRamp": [
+          "#1f0001",
+          "#4c0107",
+          "#800213",
+          "#b31826",
+          "#dc4647",
+          "#fd746f",
+          "#fdb4ae",
+          "#fee9e7"
+        ]
+      },
+      "over-3": {
+        "role": "ramp",
+        "displayName": "Over 3 (strongest)",
+        "canonical": "#a8001c",
+        "oklch": "oklch(46.1% 0.187 24.2)",
+        "tonalRamp": [
+          "#1f0001",
+          "#4c0107",
+          "#800213",
+          "#b31826",
+          "#dc4647",
+          "#fd746f",
+          "#fdb4ae",
+          "#fee9e7"
+        ]
+      },
+      "over-2": {
+        "role": "ramp",
+        "displayName": "Over 2",
+        "canonical": "#c9404f",
+        "oklch": "oklch(57.2% 0.173 18.4)",
+        "tonalRamp": [
+          "#1e0003",
+          "#4b0210",
+          "#7e0521",
+          "#ae2339",
+          "#d64c59",
+          "#fe717b",
+          "#feb2b3",
+          "#ffe8e8"
+        ]
+      },
+      "over-1": {
+        "role": "ramp",
+        "displayName": "Over 1",
+        "canonical": "#de8a8c",
+        "oklch": "oklch(72.1% 0.103 18.4)",
+        "tonalRamp": [
+          "#1e0003",
+          "#4b0210",
+          "#6e262c",
+          "#93464a",
+          "#b8686a",
+          "#de8a8c",
+          "#feb2b3",
+          "#ffe8e8"
+        ]
+      },
+      "even": {
+        "role": "ramp",
+        "displayName": "Even",
+        "canonical": "#d6b2b6",
+        "oklch": "oklch(79.6% 0.042 10.5)",
+        "tonalRamp": [
+          "#190407",
+          "#371c20",
+          "#56393d",
+          "#77585b",
+          "#9a787c",
+          "#be9b9f",
+          "#e3bec3",
+          "#ffe8ea"
+        ]
+      },
+      "under-1": {
+        "role": "ramp",
+        "displayName": "Under 1",
+        "canonical": "#b19598",
+        "oklch": "oklch(69.6% 0.034 10.7)",
+        "tonalRamp": [
+          "#170508",
+          "#331e21",
+          "#523b3e",
+          "#735a5c",
+          "#957a7d",
+          "#b99da0",
+          "#dec1c4",
+          "#ffe8ea"
+        ]
+      },
+      "under-2": {
+        "role": "ramp",
+        "displayName": "Under 2",
+        "canonical": "#6e5558",
+        "oklch": "oklch(47.6% 0.033 10.3)",
+        "tonalRamp": [
+          "#170508",
+          "#331e21",
+          "#523b3e",
+          "#735a5d",
+          "#957a7d",
+          "#b99da0",
+          "#dec1c4",
+          "#fee8ea"
+        ]
+      },
+      "under-3": {
+        "role": "ramp",
+        "displayName": "Under 3 (strongest)",
+        "canonical": "#2e2022",
+        "oklch": "oklch(26.1% 0.022 9.2)",
+        "tonalRamp": [
+          "#130709",
+          "#2f2123",
+          "#4d3d3f",
+          "#6d5c5e",
+          "#8f7d7f",
+          "#b2a0a2",
+          "#d7c4c6",
+          "#fde9eb"
+        ]
+      },
+      "night-paper": {
+        "role": "neutral",
+        "displayName": "Football Pink (Night final)",
+        "canonical": "#171112",
+        "oklch": "oklch(18.6% 0.010 6.8)",
+        "tonalRamp": [
+          "#0f090a",
+          "#2a2324",
+          "#474041",
+          "#675f60",
+          "#888081",
+          "#aba2a4",
+          "#cfc6c8",
+          "#f5eced"
+        ]
+      },
+      "night-paper-2": {
+        "role": "neutral",
+        "displayName": "Pressed Pink (Night final)",
+        "canonical": "#241a1b",
+        "oklch": "oklch(23.0% 0.016 11.7)",
+        "tonalRamp": [
+          "#110809",
+          "#2c2223",
+          "#4a3f40",
+          "#6a5e5f",
+          "#8c7f80",
+          "#afa1a2",
+          "#d3c5c6",
+          "#f9eaec"
+        ]
+      },
+      "night-paper-3": {
+        "role": "neutral",
+        "displayName": "Proof Pink (Night final)",
+        "canonical": "#34272a",
+        "oklch": "oklch(28.9% 0.020 3.0)",
+        "tonalRamp": [
+          "#12080a",
+          "#2e2124",
+          "#4c3e41",
+          "#6c5d60",
+          "#8d7e81",
+          "#b1a0a4",
+          "#d5c4c8",
+          "#fbe9ed"
+        ]
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Press Black (Night final)",
+        "canonical": "#f5cbc6",
+        "oklch": "oklch(87.7% 0.048 26.1)",
+        "tonalRamp": [
+          "#1b0302",
+          "#391b18",
+          "#593834",
+          "#7b5753",
+          "#9d7873",
+          "#c29a95",
+          "#e7beb9",
+          "#ffe9e6"
+        ]
+      },
+      "night-ink-2": {
+        "role": "neutral",
+        "displayName": "Faded Ink (Night final)",
+        "canonical": "#c99d99",
+        "oklch": "oklch(73.6% 0.053 24.4)",
+        "tonalRamp": [
+          "#1d0202",
+          "#3b1a18",
+          "#5b3734",
+          "#7d5652",
+          "#a07673",
+          "#c49995",
+          "#eabcb8",
+          "#ffe9e6"
+        ]
+      },
+      "night-rule": {
+        "role": "neutral",
+        "displayName": "Column Rule (Night final)",
+        "canonical": "rgb(245 203 198 / 0.85)",
+        "note": "Alpha ink; tint of night-ink."
+      },
+      "night-hair": {
+        "role": "neutral",
+        "displayName": "Hairline (Night final)",
+        "canonical": "rgb(245 203 198 / 0.22)",
+        "note": "Alpha ink; tint of night-ink."
+      },
+      "night-red": {
+        "role": "primary",
+        "displayName": "Late Edition Red (Night final)",
+        "canonical": "#ff6b78",
+        "oklch": "oklch(71.4% 0.180 17.6)",
+        "tonalRamp": [
+          "#1e0003",
+          "#4b0211",
+          "#7e0623",
+          "#b01c39",
+          "#d94859",
+          "#fe717c",
+          "#fdb2b4",
+          "#ffe8e8"
+        ]
+      },
+      "night-over-3": {
+        "role": "ramp",
+        "displayName": "Over 3 (strongest) (Night final)",
+        "canonical": "#ff6b78",
+        "oklch": "oklch(71.4% 0.180 17.6)",
+        "tonalRamp": [
+          "#1e0003",
+          "#4b0211",
+          "#7e0623",
+          "#b01c39",
+          "#d94859",
+          "#fe717c",
+          "#fdb2b4",
+          "#ffe8e8"
+        ]
+      },
+      "night-over-2": {
+        "role": "ramp",
+        "displayName": "Over 2 (Night final)",
+        "canonical": "#d9505e",
+        "oklch": "oklch(61.8% 0.171 17.7)",
+        "tonalRamp": [
+          "#1e0003",
+          "#4b0211",
+          "#7e0623",
+          "#ad243b",
+          "#d54c5b",
+          "#fe717c",
+          "#fdb2b4",
+          "#ffe8e8"
+        ]
+      },
+      "night-over-1": {
+        "role": "ramp",
+        "displayName": "Over 1 (Night final)",
+        "canonical": "#8f3c45",
+        "oklch": "oklch(47.0% 0.113 15.9)",
+        "tonalRamp": [
+          "#1e0004",
+          "#4b0313",
+          "#72212d",
+          "#96434b",
+          "#bc646b",
+          "#e3878d",
+          "#fdb2b6",
+          "#fee8e9"
+        ]
+      },
+      "night-even": {
+        "role": "ramp",
+        "displayName": "Even (Night final)",
+        "canonical": "#3e3133",
+        "oklch": "oklch(32.8% 0.019 7.8)",
+        "tonalRamp": [
+          "#12080a",
+          "#2e2123",
+          "#4b3e40",
+          "#6b5d5f",
+          "#8d7e80",
+          "#b0a0a3",
+          "#d5c4c7",
+          "#fbeaec"
+        ]
+      },
+      "night-under-1": {
+        "role": "ramp",
+        "displayName": "Under 1 (Night final)",
+        "canonical": "#5a4849",
+        "oklch": "oklch(42.1% 0.025 14.4)",
+        "tonalRamp": [
+          "#140708",
+          "#302021",
+          "#4e3d3e",
+          "#6f5c5d",
+          "#917d7e",
+          "#b49fa0",
+          "#d9c3c4",
+          "#ffe8e9"
+        ]
+      },
+      "night-under-2": {
+        "role": "ramp",
+        "displayName": "Under 2 (Night final)",
+        "canonical": "#957b79",
+        "oklch": "oklch(60.7% 0.033 23.3)",
+        "tonalRamp": [
+          "#170605",
+          "#331f1d",
+          "#523b3a",
+          "#735a58",
+          "#957b79",
+          "#b99e9b",
+          "#dec1bf",
+          "#fee9e7"
+        ]
+      },
+      "night-under-3": {
+        "role": "ramp",
+        "displayName": "Under 3 (strongest) (Night final)",
+        "canonical": "#d4b8b4",
+        "oklch": "oklch(80.5% 0.033 27.5)",
+        "tonalRamp": [
+          "#170604",
+          "#331f1c",
+          "#523b38",
+          "#735a57",
+          "#957b78",
+          "#b99e9a",
+          "#dec2be",
+          "#fee9e6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Front-page masthead name; the lead headline uses the same face sized from data (min(14rem, 100cqi / (0.52 x surname length)))."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Inside-page headlines."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Player profile figure strip; expected values in outline type (1.5px stroke)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headlines under the halftone rule."
+      },
+      "title-minor": {
+        "displayName": "Minor Title",
+        "purpose": "Secondary blocks inside a column; also score blocks and stamps."
+      },
+      "standfirst": {
+        "displayName": "Standfirst",
+        "purpose": "Serif deck under a headline, full ink."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Section decks in Faded Ink, notices, search input text."
+      },
+      "agate": {
+        "displayName": "Agate",
+        "purpose": "Tables, fact lists, bars and result rows; tabular lining figures at width 87.5."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Column heads, figure captions, legends, filter labels; uppercase 0.06em."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating-list",
+        "value": "0 10px 24px -12px rgb(0 0 0 / 0.45)",
+        "purpose": "Player search results listbox."
+      },
+      {
+        "name": "floating-tip",
+        "value": "0 8px 20px -10px rgb(0 0 0 / 0.5)",
+        "purpose": "xG scatter tooltip."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-press",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The press-run ease for every entrance and the view transition."
+      },
+      {
+        "name": "ink-in",
+        "value": "clip-path inset(0 100% 0 0) to inset(0), 750ms, stagger 45ms",
+        "purpose": "Bars inking in left to right; a reversed variant inks mirrored Compare bars from the centre."
+      },
+      {
+        "name": "rise-in",
+        "value": "opacity 0, translateY(0.3em), blur(3px) to rest, 650ms, stagger 40ms",
+        "purpose": "Headlines, table rows and result rows."
+      },
+      {
+        "name": "count-up",
+        "value": "1100ms, once",
+        "purpose": "Headline and season figures."
+      },
+      {
+        "name": "proof",
+        "value": "opacity 1 to 0.45, 1.4s ease-in-out infinite",
+        "purpose": "Loading proof bars."
+      },
+      {
+        "name": "view-transition",
+        "value": "240ms",
+        "purpose": "Cross-fade between pages and editions."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all animation and transition 1ms, no view transition",
+        "purpose": "Honours prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "30rem"
+      },
+      {
+        "name": "sm",
+        "value": "40rem"
+      },
+      {
+        "name": "md",
+        "value": "48rem"
+      },
+      {
+        "name": "lg",
+        "value": "64rem"
+      },
+      {
+        "name": "xl",
+        "value": "80rem",
+        "purpose": "Front page switches to three columns."
+      }
+    ],
+    "textures": [
+      {
+        "name": "newsprint-grain",
+        "value": "SVG fractalNoise baseFrequency 0.85, 2 octaves, 180px tile, fixed overlay, mix-blend-mode multiply, opacity 0.09 (night 0.05)",
+        "purpose": "Paper grain over the whole sheet."
+      },
+      {
+        "name": "rule-dots",
+        "value": "7px tall, radial-gradient(ink 1.1px, transparent 1.35px) on a 5px grid",
+        "purpose": "Halftone rule opening every section and the colophon."
+      },
+      {
+        "name": "outline-type",
+        "value": "color transparent; -webkit-text-stroke 1.5px ink",
+        "purpose": "Expected values at display size only."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Square 2px ink box; fills ink on hover. Retry, pagination, compare pairings.",
+      "html": "<button class=\"ds-btn\">Try again</button>",
+      "css": ".ds-btn{font-family:var(--font-sans,'Archivo Variable',sans-serif);font-stretch:87.5%;background:transparent;color:var(--ink,#1c1213);border:2px solid var(--ink,#1c1213);border-radius:0;padding:6px 16px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;transition:background-color .15s,color .15s}.ds-btn:hover{background:var(--ink,#1c1213);color:var(--paper,#f2c4c8)}.ds-btn:focus-visible{outline:2px solid var(--red,#a8001c);outline-offset:2px}.ds-btn:disabled{opacity:.35;pointer-events:none}"
+    },
+    {
+      "name": "Position Chip",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "Filter toggle; active is reversed out in ink.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">All</button><button class=\"ds-chip\" aria-pressed=\"false\">FW</button><button class=\"ds-chip\" aria-pressed=\"false\">MF</button></div>",
+      "css": ".ds-chips{display:flex;gap:4px}.ds-chip{font-family:var(--font-sans,'Archivo Variable',sans-serif);font-stretch:87.5%;font-size:.875rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border:2px solid var(--ink,#1c1213);border-radius:0;background:transparent;color:var(--ink,#1c1213);padding:2px 10px;cursor:pointer}.ds-chip:hover{background:var(--paper-2,#e9b4b9)}.ds-chip[aria-pressed=true]{background:var(--ink,#1c1213);color:var(--paper,#f2c4c8)}.ds-chip:focus-visible{outline:2px solid var(--red,#a8001c);outline-offset:2px}"
+    },
+    {
+      "name": "Player Search",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Underlined serif search field; the rule turns red on focus.",
+      "html": "<label class=\"ds-search\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input type=\"search\" placeholder=\"Find a player, e.g. Saka\"></label>",
+      "css": ".ds-search{display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--rule,rgb(28 18 19/.9));color:var(--ink-2,#553538)}.ds-search:focus-within{border-color:var(--red,#a8001c)}.ds-search input{flex:1;border:0;background:transparent;padding:8px 0;font-family:var(--font-serif,'Source Serif 4 Variable',Georgia,serif);font-size:1.125rem;color:var(--ink,#1c1213);outline:none}.ds-search input::placeholder{color:var(--ink-2,#553538)}"
+    },
+    {
+      "name": "Section Strip",
+      "kind": "nav",
+      "refersTo": "nav-section",
+      "description": "Display-face sections between two rules; active is red with a 4px red foot bar.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" class=\"is-active\">Players</a><a href=\"#\">Teams</a><a href=\"#\">Matches</a><a href=\"#\">Compare</a></nav>",
+      "css": ".ds-nav{display:flex;gap:16px;border-top:1px solid var(--rule,rgb(28 18 19/.9));border-bottom:1px solid var(--rule,rgb(28 18 19/.9))}.ds-nav a{position:relative;display:block;padding:10px 4px 8px;font-family:var(--font-sans,'Archivo Variable',sans-serif);font-stretch:62%;font-weight:900;text-transform:uppercase;line-height:.86;font-size:1.75rem;color:var(--ink,#1c1213);text-decoration:none;transition:color .15s}.ds-nav a:hover,.ds-nav a.is-active{color:var(--red,#a8001c)}.ds-nav a.is-active::after{content:'';position:absolute;left:4px;right:4px;bottom:0;height:4px;background:var(--red,#a8001c)}.ds-nav a:focus-visible{outline:2px solid var(--red,#a8001c);outline-offset:2px}"
+    },
+    {
+      "name": "Result Row",
+      "kind": "custom",
+      "refersTo": "score-block",
+      "description": "Home, reverse-out score block, away; xG line in agate below.",
+      "html": "<div class=\"ds-result\"><div class=\"ds-result-line\"><a href=\"#\" class=\"won\">Man City</a><a href=\"#\" class=\"ds-score\">3–1</a><a href=\"#\">West Ham</a></div><p class=\"ds-result-xg\"><span>xG <b>2.9</b></span><span>16:00</span><span><b>0.4</b> xG</span></p></div>",
+      "css": ".ds-result{font-family:var(--font-sans,'Archivo Variable',sans-serif);font-stretch:87.5%;font-variant-numeric:tabular-nums lining-nums;color:var(--ink,#1c1213);border-bottom:1px solid var(--hair,rgb(28 18 19/.26));padding:10px 0}.ds-result-line,.ds-result-xg{display:grid;grid-template-columns:1fr auto 1fr;gap:0 8px;align-items:baseline}.ds-result-line{font-size:1.125rem}.ds-result-line a{color:inherit;text-decoration:none}.ds-result-line a:first-child{text-align:right}.ds-result-line a.won{font-weight:700}.ds-result-line a:not(.ds-score):hover{color:var(--red,#a8001c);text-decoration:underline}.ds-score{min-width:4.5rem;text-align:center;background:var(--ink,#1c1213);color:var(--paper,#f2c4c8)!important;padding:4px 8px 2px;font-stretch:62%;font-weight:900;font-size:1.875rem;line-height:.86}.ds-score:hover{background:var(--red,#a8001c)}.ds-result-xg{margin:4px 0 0;font-size:.875rem;color:var(--ink-2,#553538)}.ds-result-xg span:first-child{text-align:right}.ds-result-xg span:nth-child(2){min-width:4.5rem;text-align:center}.ds-result-xg b{color:var(--ink,#1c1213);font-weight:600}"
+    },
+    {
+      "name": "Stamp",
+      "kind": "custom",
+      "refersTo": "stamp-red",
+      "description": "Level reverse-out label block for verdicts and finishing positions; red, or ink for relegation.",
+      "html": "<span class=\"ds-stamp\">Clinical finisher</span> <span class=\"ds-stamp ds-stamp-ink\">Relegated</span>",
+      "css": ".ds-stamp{display:inline-block;padding:8px 12px 6px;background:var(--red,#a8001c);color:var(--paper,#f2c4c8);font-family:var(--font-sans,'Archivo Variable',sans-serif);font-stretch:62%;font-weight:900;text-transform:uppercase;line-height:.86;font-size:1.875rem}.ds-stamp-ink{background:var(--ink,#1c1213)}"
+    },
+    {
+      "name": "Actual vs Expected Bar",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Solid ink bar for actual inside a 1.5px outline box for expected; figures in agate.",
+      "html": "<div class=\"ds-bar\"><span class=\"ds-bar-name\">Erling Haaland</span><span class=\"ds-bar-track\"><span class=\"ds-bar-xp\" style=\"width:100%\"></span><span class=\"ds-bar-act\" style=\"width:93%\"></span></span><span class=\"ds-bar-val\"><b>27</b> 29.2</span></div>",
+      "css": ".ds-bar{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr) 4.5rem;gap:0 12px;align-items:center;font-family:var(--font-sans,'Archivo Variable',sans-serif);font-stretch:87.5%;font-variant-numeric:tabular-nums lining-nums;color:var(--ink,#1c1213)}.ds-bar-name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ds-bar-track{position:relative;height:24px}.ds-bar-xp{position:absolute;inset:0 auto 0 0;border:1.5px solid var(--ink,#1c1213)}.ds-bar-act{position:absolute;top:24%;bottom:24%;left:0;background:var(--ink,#1c1213);animation:ds-ink .75s cubic-bezier(.16,1,.3,1) both}.ds-bar-val{text-align:right;color:var(--ink-2,#553538);white-space:nowrap}.ds-bar-val b{font-size:1.125rem;color:var(--ink,#1c1213)}@keyframes ds-ink{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@media (prefers-reduced-motion:reduce){.ds-bar-act{animation:none}}"
+    },
+    {
+      "name": "Matchweek Rail",
+      "kind": "custom",
+      "refersTo": "rail-week",
+      "description": "Snapping rail of week numbers; active is reversed out with a red tick.",
+      "html": "<div class=\"ds-rail\"><button>36</button><button aria-pressed=\"true\">37</button><button>38</button></div>",
+      "css": ".ds-rail{display:flex;gap:2px}.ds-rail button{position:relative;min-width:2.75rem;padding:8px 0 6px;border:0;border-radius:0;background:transparent;color:var(--ink,#1c1213);font-family:var(--font-sans,'Archivo Variable',sans-serif);font-stretch:62%;font-weight:900;line-height:.86;font-size:1.5rem;cursor:pointer;transition:background-color .15s}.ds-rail button:hover{background:var(--paper-2,#e9b4b9)}.ds-rail button[aria-pressed=true]{background:var(--ink,#1c1213);color:var(--paper,#f2c4c8)}.ds-rail button[aria-pressed=true]::after{content:'';position:absolute;left:4px;right:4px;bottom:-2px;height:4px;background:var(--red,#a8001c)}.ds-rail button:focus-visible{outline:2px solid var(--red,#a8001c);outline-offset:2px}"
+    },
+    {
+      "name": "Fact List",
+      "kind": "card",
+      "refersTo": "",
+      "description": "Ruled agate stats box with dotted leaders.",
+      "html": "<dl class=\"ds-facts\"><div><dt>Goals</dt><span></span><dd>1,246</dd></div><div><dt>Per match</dt><span></span><dd>3.28</dd></div><div><dt>Average crowd</dt><span></span><dd>38,503</dd></div></dl>",
+      "css": ".ds-facts{margin:0;border-top:1px solid var(--rule,rgb(28 18 19/.9));font-family:var(--font-sans,'Archivo Variable',sans-serif);font-stretch:87.5%;font-variant-numeric:tabular-nums lining-nums;font-size:.9375rem;color:var(--ink,#1c1213)}.ds-facts div{display:flex;align-items:baseline;gap:8px;padding:6px 0;border-bottom:1px solid var(--hair,rgb(28 18 19/.26))}.ds-facts div:last-child{border-bottom:0}.ds-facts span{flex:1;margin-bottom:4px;border-bottom:1px dotted var(--ink-2,#553538)}.ds-facts dd{margin:0;font-weight:600}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Sports Final",
+    "overview": "PremierStat is printed, not rendered: every route is a page of one Saturday-night results paper, with pink newsprint stock, black ink, a single red, and headlines set from the season's real numbers. The front page leads with whoever the data crowns (the Golden Boot winner's surname and goal count), sized to fill its column. Inside pages follow the same make-up: a condensed black headline, a serif standfirst, then ruled agate tables, fact boxes and bar charts that read like the stats columns at the back of the paper.\n\nDensity is high and orderly. Columns are divided by hairline column rules, sections by a halftone dot rule, and nothing floats on a card. Depth comes from ink weight and rule weight, not from shadow. A fine newsprint grain lies over the whole sheet. There are two editions: the pink Final edition by default, and a Night final (black stock, pink ink) that follows the OS or the masthead toggle.\n\nThe system rejects the dark KPI-tile dashboard: no rounded cards, no gradient tiles, no glowing numbers.",
+    "keyCharacteristics": [
+      "Pink newsprint ground, black ink, one red; a Night final edition inverts stock and ink.",
+      "Extra-condensed black uppercase headlines (Archivo, width 62, weight 900); newspaper serif standfirsts (Source Serif 4).",
+      "Agate tables and fact boxes in tabular lining figures at width 87.5.",
+      "Actual values solid, expected values (xG, xAG) in outline.",
+      "Square corners everywhere; hairline and heavy rules instead of boxes.",
+      "\"Press run\" motion: rows and bars ink in left to right with a short stagger; headline figures count up once."
+    ],
+    "rules": [
+      {
+        "name": "The One Red Rule",
+        "body": "Red marks the edition, the active or winning state, and the over side of the ramp. It never decorates, never fills a background area beyond a stamp or the active tick, and there is no second accent hue.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Ramp Rule",
+        "body": "Every over/under encoding uses the shared seven-step ramp, red over and ink-tint under. No chart introduces its own diverging palette.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Editions Rule",
+        "body": "Every color is a pair: the Final edition value and its Night final value. A surface that only works on pink is unfinished.",
+        "section": "colors"
+      },
+      {
+        "name": "The Number Is the Headline Rule",
+        "body": "Lead headlines are set from real figures and sized to their column, never hard-coded marketing copy.",
+        "section": "typography"
+      },
+      {
+        "name": "The Agate Rule",
+        "body": "Every column of figures uses tabular lining numerals at width 87.5 so digits align down the column.",
+        "section": "typography"
+      },
+      {
+        "name": "The Solid Is Actual Rule",
+        "body": "Actual values are solid; expected values are drawn. Bars and form boxes use the outline box (1.5px ink border) at every size. Type uses outline only at display size (the player figure strip); at agate size expected values print in Faded Ink, because a 1.5px stroke on small text is illegible.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Kicker Rule",
+        "body": "No small label is set above a heading to introduce it. Headlines stand on the halftone rule alone. Small uppercase agate labels belong to data: column heads, captions under a figure, legends, a matchweek dateline on a result.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Sheet Rule",
+        "body": "Nothing on the page is lifted. Only floating layers (listbox, tooltip) cast a soft shadow, and never a hard offset one.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Square Corner Rule",
+        "body": "No radius anywhere. A rounded corner reads as an app tile, not a newspaper.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do set every color as a Final and Night pair and test both editions.",
+      "Do reserve red for the active, winning or over state, the edition marks and stamps.",
+      "Do draw expected values as outlines in bars and boxes at every size, and in type only at display size; at agate size print them in Faded Ink.",
+      "Do use the shared seven-step ramp, red over and ink-tint under, for every over/under reading.",
+      "Do set all figure columns in agate with tabular lining numerals.",
+      "Do divide sections with the halftone dot rule and columns with hairline rules.",
+      "Do keep the front page in three columns only from 1280px and let the lead run full width below that.",
+      "Do use lucide icons only, at stroke 2.5 for arrows set in running type."
+    ],
+    "donts": [
+      "Don't set a kicker or eyebrow label above a heading.",
+      "Don't use Unicode arrow glyphs or text symbols as icons.",
+      "Don't introduce a second accent hue; the under side of the ramp is ink tints.",
+      "Don't round a corner or put content on a card tile.",
+      "Don't rotate stamps into rubber-stamp marks; verdicts and finishing positions are level reverse-out blocks.",
+      "Don't use hard offset shadows, or any shadow on content that sits on the page.",
+      "Don't apply 1.5px outline type to agate-size figures.",
+      "Don't use the contract red #C8102E for text on pink; it fails 4.5:1."
+    ]
+  }
+}

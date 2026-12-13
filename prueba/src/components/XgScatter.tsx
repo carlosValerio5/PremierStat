@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { ParentSize } from '@visx/responsive'
+import { useParentSize } from '@visx/responsive'
 import { scaleLinear } from '@visx/scale'
 import { AxisBottom, AxisLeft } from '@visx/axis'
 import { Group } from '@visx/group'
@@ -10,7 +10,7 @@ import { fmtSigned, surname } from '@/lib/format'
 import { xgDelta } from '@/lib/players'
 import { paths } from '@/lib/routes'
 
-const MARGIN = { top: 16, right: 16, bottom: 44, left: 44 }
+const MARGIN = { top: 16, right: 16, bottom: 56, left: 44 }
 const tickLabel = {
   fill: 'var(--ink-2)',
   fontSize: 12,
@@ -26,10 +26,12 @@ interface Props {
 
 /** Goals against expected goals for every regular scorer; the diagonal is "scored exactly as expected". */
 export default function XgScatter(props: Props) {
+  // Measure width only; the plot sets its own height from it.
+  const { parentRef, width } = useParentSize({ debounceTime: 80, ignoreDimensions: 'height' })
   return (
-    <ParentSize debounceTime={80}>
-      {({ width }) => (width > 0 ? <Plot {...props} width={width} /> : null)}
-    </ParentSize>
+    <div ref={parentRef} className="w-full">
+      {width > 0 ? <Plot {...props} width={width} /> : null}
+    </div>
   )
 }
 

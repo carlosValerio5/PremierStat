@@ -23,7 +23,7 @@ function Side({ name, won, align, tiny }: { name: string; won: boolean; align: '
 
 /**
  * One result as the results paper prints it: home, score, away, with the
- * expected-goals line in outline underneath.
+ * expected-goals line underneath in agate.
  */
 export function ResultRow({
   match,
@@ -50,13 +50,13 @@ export function ResultRow({
       style={index !== undefined ? ({ '--i': Math.min(index, 20) } as CSSProperties) : undefined}
     >
       {heading && <p className="agate mb-1 text-xs font-bold uppercase tracking-[0.06em] text-ink-2">{heading}</p>}
-      <div className={`agate grid items-baseline gap-x-2 ${compact ? 'grid-cols-[1fr_auto_1fr]' : 'grid-cols-[1fr_auto_1fr] text-lg'}`}>
+      <div className={`agate grid items-baseline gap-x-2 ${compact ? 'grid-cols-[1fr_auto_1fr] text-[0.875rem]' : 'grid-cols-[1fr_auto_1fr] text-lg'}`}>
         <Side name={match.home} won={homeWon} align="right" tiny={compact} />
         <Link
           to={paths.match(match.match_id)}
           viewTransition
           className={`font-display bg-ink px-2 pt-1 pb-0.5 text-center text-paper hover:bg-red ${compact ? 'min-w-[3.25rem] text-xl' : 'min-w-[4.5rem] text-3xl'}`}
-          aria-label={`${match.home} ${score?.[0] ?? ''}, ${match.away} ${score?.[1] ?? ''}: match report`}
+          aria-label={`Match report: ${match.home} ${score ? `${score[0]}–${score[1]}` : 'v'} ${match.away}`}
         >
           {score ? `${score[0]}–${score[1]}` : 'v'}
         </Link>

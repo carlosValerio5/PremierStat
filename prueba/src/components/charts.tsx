@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import type { Outcome } from '@/lib/standings'
 import { rampVar } from '@/lib/ramp'
 
@@ -99,8 +100,8 @@ export function DivergingRows({
         >
           <span />
           <span className="flex justify-between">
-            <span>← {underLabel}</span>
-            <span>{overLabel} →</span>
+            <span className="inline-flex items-center gap-1"><ArrowLeft aria-hidden className="size-3.5" strokeWidth={2.5} />{underLabel}</span>
+            <span className="inline-flex items-center gap-1">{overLabel}<ArrowRight aria-hidden className="size-3.5" strokeWidth={2.5} /></span>
           </span>
           <span />
         </div>

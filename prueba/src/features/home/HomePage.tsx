@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import type { Match, Player } from '@/api/types'
 import { useMatches, usePlayers, useTopPlaymakers } from '@/api/queries'
@@ -48,10 +49,19 @@ function FrontPage({ players, matches }: { players: Player[]; matches: Match[] }
   return (
     <>
       {/* ---------- Front page: results | lead | table ---------- */}
-      <div className="grid gap-x-8 gap-y-10 pt-6 lg:grid-cols-[minmax(13rem,15rem)_minmax(0,1fr)_minmax(17rem,20rem)]">
-        <article className="order-first min-w-0 lg:order-none lg:col-start-2 lg:row-start-1">
-          <h1 className="font-display animate-rise text-[clamp(5.5rem,19vw,14rem)] leading-[0.8]">
-            {surname(leader.name)} <span className="whitespace-nowrap">{leader.gls}</span>
+      <div className="grid gap-x-8 gap-y-10 pt-6 md:grid-cols-2 xl:grid-cols-[minmax(14.5rem,16.5rem)_minmax(0,1fr)_minmax(17rem,19.5rem)]">
+        <article className="order-first min-w-0 [container-type:inline-size] md:col-span-2 xl:order-none xl:col-span-1 xl:col-start-2 xl:row-start-1">
+          <h1
+            className="font-display animate-rise leading-[0.8]"
+            style={{
+              // Set the data-driven surname to fill its column: ~0.5em per extra-condensed capital.
+              fontSize: `min(14rem, calc(100cqi / ${(Math.max(surname(leader.name).length, 4) * 0.52).toFixed(2)}))`,
+            }}
+          >
+            {surname(leader.name)}{' '}
+            <span className="whitespace-nowrap">
+              <CountUp value={leader.gls} />
+            </span>
           </h1>
           <p className="animate-rise mt-5 max-w-[56ch] font-serif text-[1.375rem] leading-snug [--i:2]">
             <Link to={paths.player(leader.name)} className="font-semibold underline decoration-1 hover:text-red">
@@ -88,7 +98,7 @@ function FrontPage({ players, matches }: { players: Player[]; matches: Match[] }
           </div>
         </article>
 
-        <aside className="min-w-0 lg:col-start-1 lg:row-start-1 lg:border-r lg:border-hair lg:pr-6" aria-labelledby="final-day">
+        <aside className="min-w-0 md:border-r md:border-hair md:pr-6 xl:col-start-1 xl:row-start-1" aria-labelledby="final-day">
           <h2 id="final-day" className="font-display text-3xl">
             Final day
           </h2>
@@ -106,7 +116,7 @@ function FrontPage({ players, matches }: { players: Player[]; matches: Match[] }
             to={paths.matchweek(finalWeek[0]?.wk ?? 38)}
             className="agate mt-2 inline-block text-sm font-semibold uppercase tracking-[0.06em] hover:text-red"
           >
-            Every matchweek →
+            Every matchweek<ArrowRight aria-hidden className="ml-1 inline size-3.5 align-[-0.1em]" strokeWidth={2.5} />
           </Link>
 
           <h2 className="font-display mt-10 text-3xl">Season figures</h2>
@@ -136,7 +146,7 @@ function FrontPage({ players, matches }: { players: Player[]; matches: Match[] }
           />
         </aside>
 
-        <aside className="min-w-0 lg:col-start-3 lg:row-start-1 lg:border-l lg:border-hair lg:pl-6" aria-labelledby="table-title">
+        <aside className="min-w-0 xl:col-start-3 xl:row-start-1 xl:border-l xl:border-hair xl:pl-6" aria-labelledby="table-title">
           <h2 id="table-title" className="font-display text-3xl">
             The final table
           </h2>
@@ -145,7 +155,7 @@ function FrontPage({ players, matches }: { players: Player[]; matches: Match[] }
             to={paths.teams}
             className="agate mt-2 inline-block text-sm font-semibold uppercase tracking-[0.06em] hover:text-red"
           >
-            Full table and team stats →
+            Full table and team stats<ArrowRight aria-hidden className="ml-1 inline size-3.5 align-[-0.1em]" strokeWidth={2.5} />
           </Link>
         </aside>
       </div>

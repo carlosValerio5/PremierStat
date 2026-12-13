@@ -29,11 +29,12 @@ export default function ThemeToggle() {
     <button
       type="button"
       onClick={() => (document.startViewTransition ? document.startViewTransition(apply) : apply())}
-      className="flex items-center gap-1.5 uppercase tracking-[0.06em] hover:text-ink"
+      className="flex shrink-0 items-center gap-1.5 whitespace-nowrap uppercase tracking-[0.06em] hover:text-ink"
       aria-label={`Switch to the ${next === 'night' ? 'night' : 'pink'} edition`}
     >
       {next === 'night' ? <Moon aria-hidden className="size-4" /> : <Sun aria-hidden className="size-4" />}
-      {next === 'night' ? 'Night edition' : 'Pink edition'}
+      {next === 'night' ? 'Night' : 'Pink'}
+      <span className="hidden sm:inline">edition</span>
     </button>
   )
 }
